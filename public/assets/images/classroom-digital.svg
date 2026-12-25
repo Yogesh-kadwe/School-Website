@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Interactive Digital Classroom for SSC and HSC students">
+  <defs>
+    <linearGradient id="wallCr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF4E8"/>
+      <stop offset="100%" stop-color="#EAE0CD"/>
+    </linearGradient>
+    <linearGradient id="boardCr" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#194B46"/>
+      <stop offset="100%" stop-color="#0F2F2C"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#wallCr)"/>
+  <!-- Floor -->
+  <rect x="0" y="348" width="800" height="102" fill="#D5C6AB"/>
+  <!-- Smart Chalkboard -->
+  <rect x="115" y="54" width="570" height="252" rx="10" fill="#5A3D29"/>
+  <rect x="129" y="68" width="542" height="224" rx="4" fill="url(#boardCr)"/>
+  <rect x="115" y="300" width="570" height="12" rx="4" fill="#7D563A"/>
+  <!-- Geometric Graphs / Math Diagram on Board -->
+  <g stroke="#FAF8F4" stroke-opacity="0.78" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <line x1="175" y1="242" x2="365" y2="242"/>
+    <line x1="205" y1="262" x2="205" y2="104"/>
+    <path d="M210 236 Q268 78 352 214" stroke="#F0C15A" stroke-width="3.5"/>
+    <line x1="205" y1="242" x2="322" y2="128" stroke="#7CE4D8" stroke-dasharray="6 6"/>
+  </g>
+  <!-- Triangle + Circle Geometry -->
+  <g transform="translate(415, 108)" fill="none" stroke-linecap="round">
+    <circle cx="95" cy="76" r="56" stroke="#FAF8F4" stroke-opacity="0.45" stroke-width="2.5"/>
+    <polygon points="95,20 144,104 46,104" stroke="#F0C15A" stroke-width="3"/>
+    <circle cx="95" cy="20" r="4.5" fill="#7CE4D8"/>
+    <circle cx="144" cy="104" r="4.5" fill="#7CE4D8"/>
+    <circle cx="46" cy="104" r="4.5" fill="#7CE4D8"/>
+    <line x1="168" y1="36" x2="225" y2="36" stroke="#FAF8F4" stroke-opacity="0.6" stroke-width="3"/>
+    <line x1="168" y1="58" x2="215" y2="58" stroke="#FAF8F4" stroke-opacity="0.45" stroke-width="3"/>
+    <line x1="168" y1="80" x2="228" y2="80" stroke="#FAF8F4" stroke-opacity="0.45" stroke-width="3"/>
+    <line x1="168" y1="102" x2="204" y2="102" stroke="#F0C15A" stroke-opacity="0.7" stroke-width="3"/>
+  </g>
+  <!-- Classroom Desks Foreground -->
+  <g>
+    <rect x="65" y="346" width="180" height="16" rx="3" fill="#0F2942"/>
+    <rect x="85" y="362" width="14" height="88" fill="#5A3D29"/>
+    <rect x="210" y="362" width="14" height="88" fill="#5A3D29"/>
+    <rect x="310" y="346" width="180" height="16" rx="3" fill="#0F2942"/>
+    <rect x="330" y="362" width="14" height="88" fill="#5A3D29"/>
+    <rect x="455" y="362" width="14" height="88" fill="#5A3D29"/>
+    <rect x="555" y="346" width="180" height="16" rx="3" fill="#0F2942"/>
+    <rect x="575" y="362" width="14" height="88" fill="#5A3D29"/>
+    <rect x="700" y="362" width="14" height="88" fill="#5A3D29"/>
+    <!-- Notebooks -->
+    <rect x="108" y="336" width="66" height="10" rx="2" fill="#C88A1E"/>
+    <rect x="358" y="336" width="76" height="10" rx="2" fill="#FAF8F4"/>
+    <rect x="606" y="336" width="66" height="10" rx="2" fill="#1F5E5B"/>
+  </g>
+  <!-- Pendant Lamps -->
+  <g>
+    <line x1="250" y1="0" x2="250" y2="30" stroke="#0F2942" stroke-width="3"/>
+    <path d="M225 46 Q250 18 275 46 Z" fill="#C88A1E"/>
+    <line x1="550" y1="0" x2="550" y2="30" stroke="#0F2942" stroke-width="3"/>
+    <path d="M525 46 Q550 18 575 46 Z" fill="#C88A1E"/>
+  </g>
+</svg>

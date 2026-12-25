@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Annual Science Exhibition and Green Energy Projects">
+  <defs>
+    <linearGradient id="exBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F2942"/>
+      <stop offset="60%" stop-color="#1A3E5C"/>
+      <stop offset="100%" stop-color="#1F5E5B"/>
+    </linearGradient>
+    <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF4B8" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#E2A93B" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#E2A93B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#exBg)"/>
+  <circle cx="400" cy="180" r="190" fill="url(#bulbGlow)"/>
+  <!-- Lightbulb Innovation Motif -->
+  <g transform="translate(340, 62)">
+    <path d="M60 12 C22 12 0 42 0 74 C0 98 14 114 28 130 C34 138 36 146 36 156 L84 156 C84 146 86 138 92 130 C106 114 120 98 120 74 C120 42 98 12 60 12 Z" fill="#FDE6A0" stroke="#F0C15A" stroke-width="4"/>
+    <path d="M44 156 L76 156 L72 178 L48 178 Z" fill="#D5C8B0"/>
+    <path d="M50 178 L70 178 L66 190 L54 190 Z" fill="#0F2942"/>
+    <path d="M44 96 L52 68 L60 88 L68 68 L76 96" fill="none" stroke="#0F2942" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Solar Panel Model Left -->
+  <g transform="translate(115, 252)">
+    <polygon points="10,72 138,72 162,18 34,18" fill="#184B6E" stroke="#F0C15A" stroke-width="3"/>
+    <g stroke="#7CE4D8" stroke-width="1.5" opacity="0.7">
+      <line x1="66" y1="18" x2="42" y2="72"/>
+      <line x1="98" y1="18" x2="74" y2="72"/>
+      <line x1="130" y1="18" x2="106" y2="72"/>
+      <line x1="22" y1="45" x2="150" y2="45"/>
+    </g>
+    <rect x="78" y="72" width="12" height="58" fill="#D5C8B0"/>
+    <rect x="46" y="126" width="76" height="12" rx="4" fill="#0A1E30"/>
+  </g>
+  <!-- Wind Turbine Model Right -->
+  <g transform="translate(570, 148)">
+    <rect x="44" y="92" width="10" height="146" fill="#FAF8F4"/>
+    <rect x="18" y="232" width="62" height="12" rx="4" fill="#0A1E30"/>
+    <g transform="translate(49, 92)">
+      <path d="M0 0 L-8 -78 L8 -78 Z" fill="#FAF8F4" transform="rotate(0)"/>
+      <path d="M0 0 L-8 -78 L8 -78 Z" fill="#FAF8F4" transform="rotate(120)"/>
+      <path d="M0 0 L-8 -78 L8 -78 Z" fill="#FAF8F4" transform="rotate(240)"/>
+      <circle cx="0" cy="0" r="10" fill="#F0C15A" stroke="#0F2942" stroke-width="3"/>
+    </g>
+  </g>
+  <!-- Stage Table -->
+  <rect x="0" y="382" width="800" height="68" fill="#0A1E30"/>
+  <rect x="0" y="382" width="800" height="5" fill="#D99B26"/>
+</svg>

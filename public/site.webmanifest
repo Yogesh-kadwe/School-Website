@@ -1,0 +1,18 @@
+{
+  "name": "Model Highschool And Junior College, Karanja Ghadge",
+  "short_name": "Model Highschool",
+  "description": "Official portal for Model Highschool And Junior College, Karanja Ghadge (Est. 1960), managed by Bharat Education Society, Arvi. UDISE No.: 27080501213. School up to 10th, Arts, Commerce, Science & HSC Vocational.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F4",
+  "theme_color": "#0F2942",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/assets/images/school-favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

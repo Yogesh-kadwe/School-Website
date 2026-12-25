@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Sunlit Library and Study Hall at Model Highschool And Junior College">
+  <defs>
+    <linearGradient id="libWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E3F5E"/>
+      <stop offset="100%" stop-color="#0F2942"/>
+    </linearGradient>
+    <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF0C4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E2A93B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#libWall)"/>
+  <!-- Arched Window -->
+  <path d="M515 320 L515 120 A95 95 0 0 1 705 120 L705 320 Z" fill="#F5D99B" opacity="0.26"/>
+  <path d="M530 320 L530 124 A80 80 0 0 1 690 124 L690 320 Z" fill="#FCEAC2" opacity="0.32"/>
+  <line x1="610" y1="42" x2="610" y2="320" stroke="#0F2942" stroke-width="5"/>
+  <line x1="528" y1="180" x2="692" y2="180" stroke="#0F2942" stroke-width="5"/>
+  <polygon points="530,120 690,120 440,450 220,450" fill="url(#sunBeam)"/>
+
+  <!-- Wooden Bookshelf Left -->
+  <rect x="58" y="62" width="388" height="270" rx="6" fill="#3B291E"/>
+  <rect x="70" y="76" width="364" height="72" fill="#271A13"/>
+  <rect x="70" y="160" width="364" height="72" fill="#271A13"/>
+  <rect x="70" y="244" width="364" height="74" fill="#271A13"/>
+  <!-- Books Row 1 -->
+  <g>
+    <rect x="82" y="92" width="22" height="56" rx="2" fill="#C88A1E"/>
+    <rect x="108" y="86" width="18" height="62" rx="2" fill="#FAF4E8"/>
+    <rect x="130" y="98" width="26" height="50" rx="2" fill="#1F5E5B"/>
+    <rect x="160" y="88" width="20" height="60" rx="2" fill="#B54D3D"/>
+    <rect x="184" y="94" width="24" height="54" rx="2" fill="#3C6B94"/>
+    <rect x="218" y="92" width="20" height="56" rx="2" fill="#E2A93B" transform="rotate(-8 228 148)"/>
+    <rect x="266" y="88" width="24" height="60" rx="2" fill="#2A756B"/>
+    <rect x="294" y="96" width="18" height="52" rx="2" fill="#EAE0CE"/>
+    <rect x="316" y="86" width="26" height="62" rx="2" fill="#8C5A2B"/>
+    <rect x="346" y="92" width="22" height="56" rx="2" fill="#C88A1E"/>
+    <rect x="372" y="90" width="24" height="58" rx="2" fill="#355B7E"/>
+    <rect x="400" y="98" width="24" height="50" rx="2" fill="#B54D3D"/>
+  </g>
+  <!-- Books Row 2 -->
+  <g>
+    <rect x="82" y="176" width="28" height="56" rx="2" fill="#2A756B"/>
+    <rect x="114" y="170" width="20" height="62" rx="2" fill="#E2A93B"/>
+    <rect x="138" y="180" width="22" height="52" rx="2" fill="#FAF4E8"/>
+    <rect x="164" y="172" width="26" height="60" rx="2" fill="#355B7E"/>
+    <rect x="194" y="178" width="20" height="54" rx="2" fill="#B54D3D"/>
+    <rect x="242" y="170" width="24" height="62" rx="2" fill="#C88A1E"/>
+    <rect x="270" y="178" width="26" height="54" rx="2" fill="#1F5E5B"/>
+    <rect x="300" y="174" width="18" height="58" rx="2" fill="#EAE0CE"/>
+    <rect x="322" y="170" width="28" height="62" rx="2" fill="#8C5A2B"/>
+    <rect x="366" y="176" width="22" height="56" rx="2" fill="#3C6B94" transform="rotate(9 377 232)"/>
+    <rect x="398" y="174" width="24" height="58" rx="2" fill="#E2A93B"/>
+  </g>
+  <!-- Books Row 3 -->
+  <g>
+    <rect x="84" y="260" width="24" height="58" rx="2" fill="#3C6B94"/>
+    <rect x="112" y="256" width="22" height="62" rx="2" fill="#C88A1E"/>
+    <rect x="138" y="266" width="28" height="52" rx="2" fill="#FAF4E8"/>
+    <rect x="172" y="258" width="22" height="60" rx="2" fill="#B54D3D"/>
+    <rect x="200" y="262" width="24" height="56" rx="2" fill="#2A756B"/>
+    <rect x="256" y="258" width="22" height="60" rx="2" fill="#E2A93B"/>
+    <rect x="282" y="266" width="24" height="52" rx="2" fill="#355B7E"/>
+    <rect x="310" y="256" width="26" height="62" rx="2" fill="#1F5E5B"/>
+    <rect x="342" y="262" width="20" height="56" rx="2" fill="#EAE0CE"/>
+    <rect x="366" y="258" width="26" height="60" rx="2" fill="#8C5A2B"/>
+    <rect x="396" y="264" width="26" height="54" rx="2" fill="#C88A1E"/>
+  </g>
+
+  <!-- Reading Table Foreground -->
+  <rect x="0" y="348" width="800" height="102" fill="#593B28"/>
+  <rect x="0" y="348" width="800" height="12" fill="#7C543A"/>
+  <!-- Open Textbook -->
+  <g transform="translate(275, 294)">
+    <path d="M12 66 Q75 46 135 66 L135 16 Q75 -2 12 18 Z" fill="#FAF8F4"/>
+    <path d="M258 66 Q195 46 135 66 L135 16 Q195 -2 258 18 Z" fill="#F2EBD9"/>
+    <path d="M8 70 Q75 50 135 72 Q195 50 262 70 L262 76 Q195 56 135 78 Q75 56 8 76 Z" fill="#0F2942"/>
+    <g stroke="#B8AC96" stroke-width="2.5" stroke-linecap="round">
+      <line x1="34" y1="28" x2="112" y2="24"/>
+      <line x1="34" y1="40" x2="108" y2="36"/>
+      <line x1="34" y1="52" x2="96" y2="48"/>
+      <line x1="158" y1="24" x2="236" y2="28"/>
+      <line x1="158" y1="36" x2="232" y2="40"/>
+      <line x1="158" y1="48" x2="218" y2="52"/>
+    </g>
+  </g>
+  <!-- Brass Study Lamp -->
+  <g transform="translate(615, 224)">
+    <ellipse cx="42" cy="128" rx="34" ry="8" fill="#C88A1E"/>
+    <path d="M42 126 Q58 66 16 28" fill="none" stroke="#E2A93B" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-10 38 L42 20 L30 58 Z" fill="#0F2942" stroke="#E2A93B" stroke-width="2.5"/>
+    <circle cx="14" cy="48" r="10" fill="#FFF2B8"/>
+  </g>
+  <!-- Stacked Books Left -->
+  <g transform="translate(115, 310)">
+    <rect x="0" y="24" width="110" height="18" rx="3" fill="#1F5E5B"/>
+    <rect x="8" y="8" width="94" height="16" rx="3" fill="#C88A1E"/>
+    <rect x="18" y="-6" width="76" height="14" rx="3" fill="#FAF4E8"/>
+  </g>
+</svg>

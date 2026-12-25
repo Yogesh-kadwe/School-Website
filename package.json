@@ -1,0 +1,30 @@
+{
+  "name": "model-highschool-karanja-ghadge",
+  "version": "1.0.0",
+  "description": "Official SEO-optimized website for Model Highschool And Junior College, Karanja Ghadge (Dist. Wardha, Maharashtra). Built with HTML, Tailwind CSS, JavaScript, Node.js, and SQLite.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build": "node scripts/build.js",
+    "verify": "node scripts/verify.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "model-highschool-karanja-ghadge",
+    "junior-college-wardha",
+    "school-website",
+    "maharashtra-state-board",
+    "seo",
+    "sqlite",
+    "tailwindcss",
+    "nodejs",
+    "render"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

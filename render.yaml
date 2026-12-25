@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: model-highschool-karanja-ghadge
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: SITE_NAME
+        value: Model Highschool And Junior College, Karanja Ghadge
+      - key: BRAND_NAME
+        value: Model Highschool And Junior College
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASS
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: ./data/school.db
+      - key: GOOGLE_SITE_VERIFICATION
+        value: ""
+      - key: BING_SITE_VERIFICATION
+        value: ""

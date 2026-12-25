@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Architectural illustration of Model Highschool And Junior College campus in Karanja Ghadge">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F2942"/>
+      <stop offset="48%" stop-color="#1D4B6E"/>
+      <stop offset="82%" stop-color="#E5B976"/>
+      <stop offset="100%" stop-color="#F7DFB3"/>
+    </linearGradient>
+    <linearGradient id="sunGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF4D2" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#E2A93B" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="wallMain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF4E8"/>
+      <stop offset="100%" stop-color="#E9DEC8"/>
+    </linearGradient>
+    <linearGradient id="wallSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFE6D5"/>
+      <stop offset="100%" stop-color="#D9CBB0"/>
+    </linearGradient>
+    <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#163A5C"/>
+      <stop offset="100%" stop-color="#0B1F33"/>
+    </linearGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#276B64"/>
+      <stop offset="100%" stop-color="#16423E"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#B87A14"/>
+      <stop offset="50%" stop-color="#F2CA6B"/>
+      <stop offset="100%" stop-color="#B87A14"/>
+    </linearGradient>
+    <radialGradient id="sunRad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF6D6" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#F3C76A" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#F3C76A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="1200" height="675" fill="url(#sky)"/>
+
+  <!-- Warm morning sun -->
+  <circle cx="910" cy="215" r="190" fill="url(#sunRad)"/>
+  <circle cx="910" cy="215" r="56" fill="#FFF3C8" opacity="0.92"/>
+
+  <!-- Subtle distant academic grid / horizon hills -->
+  <path d="M0 445 Q180 390 380 430 T780 415 T1200 440 L1200 540 L0 540 Z" fill="#173D55" opacity="0.45"/>
+  <path d="M0 465 Q240 420 510 455 T980 445 T1200 460 L1200 560 L0 560 Z" fill="#1C5052" opacity="0.55"/>
+
+  <!-- Soft clouds -->
+  <g fill="#FAF4E8" opacity="0.16">
+    <ellipse cx="230" cy="145" rx="95" ry="18"/>
+    <ellipse cx="285" cy="135" rx="60" ry="15"/>
+    <ellipse cx="640" cy="115" rx="80" ry="14"/>
+    <ellipse cx="1040" cy="140" rx="70" ry="14"/>
+  </g>
+
+  <!-- Distant soaring birds -->
+  <g fill="none" stroke="#FAF4E8" stroke-width="2" stroke-linecap="round" opacity="0.55">
+    <path d="M740 165 Q748 158 756 165 Q764 158 772 165"/>
+    <path d="M790 185 Q796 180 802 185 Q808 180 814 185"/>
+    <path d="M355 182 Q361 177 367 182 Q373 177 379 182"/>
+  </g>
+
+  <!-- School Building Shadow Base -->
+  <rect x="120" y="510" width="960" height="16" rx="8" fill="#0B1F33" opacity="0.28"/>
+
+  <!-- Left Wing -->
+  <rect x="148" y="340" width="248" height="175" fill="url(#wallSide)"/>
+  <rect x="140" y="330" width="264" height="18" fill="url(#roofGrad)"/>
+  <rect x="140" y="348" width="264" height="4" fill="url(#goldLine)"/>
+  <!-- Left Wing Windows Row 1 & 2 -->
+  <g fill="#173A58">
+    <rect x="176" y="372" width="38" height="46" rx="19" ry="19"/>
+    <rect x="234" y="372" width="38" height="46" rx="19" ry="19"/>
+    <rect x="292" y="372" width="38" height="46" rx="19" ry="19"/>
+    <rect x="348" y="372" width="30" height="46" rx="15" ry="15"/>
+    <rect x="176" y="440" width="38" height="46" rx="4"/>
+    <rect x="234" y="440" width="38" height="46" rx="4"/>
+    <rect x="292" y="440" width="38" height="46" rx="4"/>
+    <rect x="348" y="440" width="30" height="46" rx="4"/>
+  </g>
+  <g fill="#E6BE6C" opacity="0.32">
+    <rect x="180" y="376" width="14" height="36" rx="7"/>
+    <rect x="238" y="376" width="14" height="36" rx="7"/>
+    <rect x="296" y="376" width="14" height="36" rx="7"/>
+  </g>
+
+  <!-- Right Wing -->
+  <rect x="804" y="340" width="248" height="175" fill="url(#wallSide)"/>
+  <rect x="796" y="330" width="264" height="18" fill="url(#roofGrad)"/>
+  <rect x="796" y="348" width="264" height="4" fill="url(#goldLine)"/>
+  <g fill="#173A58">
+    <rect x="822" y="372" width="30" height="46" rx="15" ry="15"/>
+    <rect x="870" y="372" width="38" height="46" rx="19" ry="19"/>
+    <rect x="928" y="372" width="38" height="46" rx="19" ry="19"/>
+    <rect x="986" y="372" width="38" height="46" rx="19" ry="19"/>
+    <rect x="822" y="440" width="30" height="46" rx="4"/>
+    <rect x="870" y="440" width="38" height="46" rx="4"/>
+    <rect x="928" y="440" width="38" height="46" rx="4"/>
+    <rect x="986" y="440" width="38" height="46" rx="4"/>
+  </g>
+  <g fill="#E6BE6C" opacity="0.32">
+    <rect x="874" y="376" width="14" height="36" rx="7"/>
+    <rect x="932" y="376" width="14" height="36" rx="7"/>
+    <rect x="990" y="376" width="14" height="36" rx="7"/>
+  </g>
+
+  <!-- Central Academic Block -->
+  <rect x="382" y="255" width="436" height="260" fill="url(#wallMain)"/>
+  <!-- Classical Pediment -->
+  <polygon points="366,255 600,165 834,255" fill="url(#roofGrad)"/>
+  <polygon points="392,251 600,178 808,251" fill="#173E61"/>
+  <line x1="366" y1="255" x2="834" y2="255" stroke="url(#goldLine)" stroke-width="5"/>
+  <!-- Pediment School Emblem Circle -->
+  <circle cx="600" cy="222" r="24" fill="#0B1F33" stroke="#E2A93B" stroke-width="3"/>
+  <path d="M600 206 C603 211 606 213 606 217 C606 220 603.5 222 600 222 C596.5 222 594 220 594 217 C594 213 597 211 600 206 Z" fill="#E2A93B"/>
+  <path d="M585 227 Q592.5 222 600 226 Q607.5 222 615 227 L615 234 Q607.5 229 600 233 Q592.5 229 585 234 Z" fill="#FAF4E8"/>
+
+  <!-- Flagpole atop central block -->
+  <line x1="600" y1="165" x2="600" y2="96" stroke="#F0C15A" stroke-width="3.5"/>
+  <circle cx="600" cy="94" r="4.5" fill="#F0C15A"/>
+  <!-- Saffron/White/Green graceful pennant -->
+  <g>
+    <path d="M602 100 Q626 96 650 102 Q660 104 666 101 L666 113 Q654 116 636 112 Q618 109 602 113 Z" fill="#F29936"/>
+    <path d="M602 113 Q618 109 636 112 Q654 116 666 113 L666 125 Q654 128 636 124 Q618 121 602 125 Z" fill="#FAF8F4"/>
+    <path d="M602 125 Q618 121 636 124 Q654 128 666 125 L666 137 Q654 140 636 136 Q618 133 602 137 Z" fill="#1E7B4F"/>
+    <circle cx="634" cy="118.5" r="4.2" fill="none" stroke="#0F2942" stroke-width="1.4"/>
+  </g>
+
+  <!-- Central Columns -->
+  <g fill="#F8F2E6">
+    <rect x="408" y="295" width="22" height="220"/>
+    <rect x="468" y="295" width="22" height="220"/>
+    <rect x="710" y="295" width="22" height="220"/>
+    <rect x="770" y="295" width="22" height="220"/>
+  </g>
+  <g fill="#C9B796">
+    <rect x="404" y="290" width="30" height="8" rx="2"/>
+    <rect x="464" y="290" width="30" height="8" rx="2"/>
+    <rect x="706" y="290" width="30" height="8" rx="2"/>
+    <rect x="766" y="290" width="30" height="8" rx="2"/>
+    <rect x="404" y="508" width="30" height="8" rx="2"/>
+    <rect x="464" y="508" width="30" height="8" rx="2"/>
+    <rect x="706" y="508" width="30" height="8" rx="2"/>
+    <rect x="766" y="508" width="30" height="8" rx="2"/>
+  </g>
+
+  <!-- Central Ribbon Band -->
+  <rect x="382" y="268" width="436" height="22" fill="#0F2942"/>
+  <rect x="382" y="266" width="436" height="3" fill="#D99B26"/>
+
+  <!-- Grand Entrance Arch -->
+  <path d="M526 515 L526 392 A74 74 0 0 1 674 392 L674 515 Z" fill="#0B1F33"/>
+  <path d="M538 515 L538 395 A62 62 0 0 1 662 395 L662 515 Z" fill="#184366"/>
+  <path d="M554 515 L554 410 A46 46 0 0 1 646 410 L646 515 Z" fill="#F2C873" opacity="0.24"/>
+  <!-- Double doors -->
+  <rect x="562" y="424" width="36" height="91" fill="#0F2942" stroke="#D99B26" stroke-width="2"/>
+  <rect x="602" y="424" width="36" height="91" fill="#0F2942" stroke="#D99B26" stroke-width="2"/>
+  <circle cx="591" cy="472" r="3" fill="#F0C15A"/>
+  <circle cx="609" cy="472" r="3" fill="#F0C15A"/>
+
+  <!-- Clock above arch -->
+  <circle cx="600" cy="316" r="22" fill="#FAF8F4" stroke="#D99B26" stroke-width="3.5"/>
+  <line x1="600" y1="316" x2="600" y2="303" stroke="#0F2942" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="600" y1="316" x2="611" y2="320" stroke="#0F2942" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="600" cy="316" r="2.5" fill="#C88A1E"/>
+
+  <!-- Entrance Grand Steps -->
+  <rect x="505" y="514" width="190" height="8" rx="2" fill="#EAE0CE"/>
+  <rect x="492" y="522" width="216" height="8" rx="2" fill="#DDD0B8"/>
+  <rect x="478" y="530" width="244" height="9" rx="2" fill="#D0C0A4"/>
+
+  <!-- Lush Campus Grounds / Lawn -->
+  <rect x="0" y="515" width="1200" height="160" fill="url(#lawn)"/>
+  <!-- Perspective Stone Walkway -->
+  <polygon points="482,539 718,539 875,675 325,675" fill="#EDE5D5"/>
+  <polygon points="498,539 702,539 830,675 370,675" fill="#F6F0E4"/>
+  <!-- Paving joint lines -->
+  <g stroke="#D6C9B2" stroke-width="2" opacity="0.7">
+    <line x1="464" y1="566" x2="736" y2="566"/>
+    <line x1="436" y1="598" x2="764" y2="598"/>
+    <line x1="400" y1="636" x2="800" y2="636"/>
+  </g>
+
+  <!-- Stylized Neem Trees Left -->
+  <g>
+    <rect x="86" y="425" width="18" height="115" rx="6" fill="#4B3B2B"/>
+    <circle cx="68" cy="405" r="56" fill="#1F5E5B"/>
+    <circle cx="116" cy="390" r="64" fill="#2A756B"/>
+    <circle cx="88" cy="348" r="52" fill="#358B7A"/>
+    <circle cx="132" cy="422" r="42" fill="#1B504D"/>
+  </g>
+  <!-- Stylized Neem Trees Right -->
+  <g>
+    <rect x="1096" y="420" width="18" height="122" rx="6" fill="#4B3B2B"/>
+    <circle cx="1078" cy="402" r="58" fill="#1F5E5B"/>
+    <circle cx="1132" cy="388" r="64" fill="#2A756B"/>
+    <circle cx="1102" cy="345" r="50" fill="#358B7A"/>
+    <circle cx="1062" cy="428" r="40" fill="#1B504D"/>
+  </g>
+  <!-- Foreground Hedges -->
+  <g fill="#164B47">
+    <circle cx="205" cy="528" r="24"/>
+    <circle cx="242" cy="526" r="28"/>
+    <circle cx="282" cy="530" r="22"/>
+    <circle cx="918" cy="530" r="22"/>
+    <circle cx="958" cy="526" r="28"/>
+    <circle cx="995" cy="528" r="24"/>
+  </g>
+
+  <!-- Stylized Student Silhouettes walking along courtyard -->
+  <g fill="#0F2942">
+    <!-- Pair 1 -->
+    <circle cx="520" cy="560" r="8"/>
+    <path d="M510 572 C510 568 530 568 530 572 L532 606 L524 606 L522 590 L518 590 L516 606 L508 606 Z"/>
+    <rect x="527" y="576" width="8" height="11" rx="1.5" fill="#C88A1E"/>
+    <circle cx="552" cy="563" r="7.5"/>
+    <path d="M542 574 C542 570 562 570 562 574 L564 606 L556 606 L554 591 L550 591 L548 606 L540 606 Z"/>
+    <!-- Pair 2 -->
+    <circle cx="678" cy="574" r="7.5"/>
+    <path d="M668 585 C668 581 688 581 688 585 L691 618 L683 618 L680 602 L676 602 L673 618 L666 618 Z"/>
+    <rect x="664" y="589" width="7" height="10" rx="1.5" fill="#1F5E5B"/>
+  </g>
+
+  <!-- Subtle foreground framing vignette -->
+  <rect x="0" y="0" width="1200" height="675" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="24"/>
+</svg>
