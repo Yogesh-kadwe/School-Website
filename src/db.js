@@ -35,7 +35,7 @@ const SEED_MANAGEMENT = [
 // -----------------------------------------------------------------------------
 const SEED_STAFF = [
   // HIGH SCHOOL TEACHING STAFF (27 MEMBERS)
-  { sort_order: 1, department: 'high_school', name: 'Shri. Pravin D. Hore', designation: 'Principal', subject_role: 'Science' },
+  { sort_order: 1, department: 'high_school', name: 'Shri. Pravin D. Hore', designation: 'Principal', subject_role: 'English' },
   { sort_order: 2, department: 'high_school', name: 'Shri. R. M. Dongardeo', designation: 'Asst H.M.', subject_role: 'Marathi' },
   { sort_order: 3, department: 'high_school', name: 'Shri C. D. Girhale', designation: 'Supervisor', subject_role: 'Phy. Education' },
   { sort_order: 4, department: 'high_school', name: 'Shri. Y. P. Kamble', designation: 'Asst. Teacher', subject_role: 'English' },
@@ -509,13 +509,29 @@ async function initDb() {
     );
   }
 
-  // Seed School Staff (61 exact records: 27 HS + 24 JC + 10 NT) idempotently
-  for (const s of SEED_STAFF) {
-    await query(
-      `INSERT IGNORE INTO staff_members (sort_order, department, name, designation, subject_role)
-       VALUES (?, ?, ?, ?, ?)`,
-      [s.sort_order, s.department, s.name, s.designation, s.subject_role]
+  // Sync School Staff strictly to the 61 official records (27 HS + 24 JC + 10 NT)
+  // Removes any stale/duplicate rows (e.g. from older name spellings) so count is always exactly 61
+  const existingStaff = await query(
+    'SELECT sort_order, department, name, designation, subject_role FROM staff_members'
+  );
+  const expectedKeys = new Set(
+    SEED_STAFF.map((s) => `${s.sort_order}|${s.department}|${s.name}|${s.designation}|${s.subject_role}`)
+  );
+  const staffMatchesExactly =
+    existingStaff.length === SEED_STAFF.length &&
+    existingStaff.every((r) =>
+      expectedKeys.has(`${r.sort_order}|${r.department}|${r.name}|${r.designation}|${r.subject_role}`)
     );
+
+  if (!staffMatchesExactly) {
+    await query('DELETE FROM staff_members');
+    for (const s of SEED_STAFF) {
+      await query(
+        `INSERT INTO staff_members (sort_order, department, name, designation, subject_role)
+         VALUES (?, ?, ?, ?, ?)`,
+        [s.sort_order, s.department, s.name, s.designation, s.subject_role]
+      );
+    }
   }
 
   // Seed SEO blog articles (7 exact posts) idempotently

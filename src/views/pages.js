@@ -573,7 +573,7 @@ function renderAboutPage({ siteUrl, management = [], counts }) {
           <div class="lg:col-span-3 flex flex-col items-center text-center">
             <div class="flex h-24 w-24 items-center justify-center rounded-3xl bg-gold text-navy-deep font-display text-3xl font-bold shadow-gold">${escapeHtml(getMonogram('Shri. Pravin D. Hore'))}</div>
             <h2 class="mt-4 font-display text-xl font-bold text-ivory">Shri. Pravin D. Hore</h2>
-            <p class="text-xs font-bold uppercase tracking-wider text-gold-soft mt-0.5">Principal · Science</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-gold-soft mt-0.5">Principal · English</p>
           </div>
           <div class="lg:col-span-9 space-y-4">
             <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold-soft">Principal’s Message</p>
