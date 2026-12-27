@@ -25,10 +25,22 @@
       const username = document.getElementById('admin-user').value.trim();
       const password = document.getElementById('admin-pass').value;
       try {
+        const recaptcha_token =
+          typeof window.getRecaptchaToken === 'function'
+            ? await window.getRecaptchaToken('admin_login')
+            : '';
+        let hidden = loginForm.querySelector('input[name="recaptcha_token"]');
+        if (!hidden) {
+          hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = 'recaptcha_token';
+          loginForm.appendChild(hidden);
+        }
+        hidden.value = recaptcha_token;
         const res = await fetch('/api/admin/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password }),
+          body: JSON.stringify({ username, password, recaptcha_token }),
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Invalid credentials');

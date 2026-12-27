@@ -11,10 +11,16 @@ const {
   HOST,
   IS_PRODUCTION,
   getSiteUrl,
+  RECAPTCHA_SECRET_KEY,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GOOGLE_CALLBACK_URL,
+  ALLOWED_ADMIN_EMAILS,
 } = require('./src/config');
-const { getDb, verifyPassword, generateRef } = require('./src/db');
+const { getPool, query, initDb, verifyPassword, generateRef } = require('./src/db');
 const {
   checkRateLimit,
+  parseCookies,
   signToken,
   getAdminSession,
   buildSessionCookie,
@@ -87,9 +93,9 @@ function setSecurityHeaders(res, isAdmin = false) {
       "img-src 'self' data: https:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "script-src 'self' 'unsafe-inline'",
-      "frame-src https://www.openstreetmap.org",
-      "connect-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com",
+      "frame-src https://www.openstreetmap.org https://www.google.com",
+      "connect-src 'self' https://www.google.com",
       "base-uri 'self'",
       "form-action 'self'",
     ].join('; ')
@@ -197,6 +203,69 @@ function cleanStr(val, max = 300) {
   return String(val ?? '').trim().slice(0, max);
 }
 
+const OAUTH_STATE_COOKIE = 'google_oauth_state';
+
+function buildOAuthStateCookie(state, maxAge = 600) {
+  const parts = [
+    `${OAUTH_STATE_COOKIE}=${encodeURIComponent(state)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAge}`,
+  ];
+  if (IS_PRODUCTION) parts.push('Secure');
+  return parts.join('; ');
+}
+
+function redirectToAdminError(res, message, clearStateCookie = false) {
+  const headers = {
+    Location: `/admin?error=${encodeURIComponent(message)}`,
+  };
+  if (clearStateCookie) {
+    headers['Set-Cookie'] = buildOAuthStateCookie('', 0);
+  }
+  res.writeHead(302, headers);
+  res.end();
+}
+
+async function verifyRecaptcha(token, expectedAction) {
+  if (!RECAPTCHA_SECRET_KEY) {
+    return { ok: true, skipped: true };
+  }
+  const cleanToken = String(token || '').trim();
+  if (!cleanToken) {
+    return { ok: false, reason: 'missing_token' };
+  }
+  try {
+    const body = new URLSearchParams({
+      secret: RECAPTCHA_SECRET_KEY,
+      response: cleanToken,
+    });
+    const resp = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+    });
+    if (!resp.ok) {
+      return { ok: false, reason: 'http_error' };
+    }
+    const data = await resp.json();
+    if (data.success !== true) {
+      return { ok: false, reason: 'unsuccessful' };
+    }
+    if (typeof data.score !== 'number' || data.score < 0.5) {
+      return { ok: false, reason: 'low_score', score: data.score };
+    }
+    if (expectedAction && data.action && data.action !== expectedAction) {
+      return { ok: false, reason: 'action_mismatch', action: data.action };
+    }
+    return { ok: true, score: data.score };
+  } catch (err) {
+    console.error('[reCAPTCHA Verification Error]', err.message);
+    return { ok: false, reason: 'network_error' };
+  }
+}
+
 function csvCell(val) {
   let s = String(val ?? '');
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
@@ -259,8 +328,6 @@ function serveStaticFile(req, res, filePath) {
   return true;
 }
 
-const db = getDb();
-
 const server = http.createServer(async (req, res) => {
   try {
     const method = req.method || 'GET';
@@ -280,7 +347,7 @@ const server = http.createServer(async (req, res) => {
     // Health Check (Render)
     // -------------------------------------------------------------------------
     if (pathname === '/health') {
-      db.prepare('SELECT 1').get();
+      await query('SELECT 1');
       sendJson(req, res, { status: 'ok', service: 'model-highschool-karanja-ghadge', db: 'connected' });
       return;
     }
@@ -303,9 +370,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/sitemap.xml') {
-      const posts = db
-        .prepare('SELECT slug, updated_at, published_at FROM blogs WHERE published = 1 ORDER BY published_at DESC')
-        .all();
+      const posts = await query(
+        'SELECT slug, updated_at, published_at FROM blogs WHERE published = 1 ORDER BY published_at DESC'
+      );
       const today = new Date().toISOString().slice(0, 10);
       const staticRoutes = [
         { loc: '/', changefreq: 'weekly', priority: '1.0', lastmod: today },
@@ -364,6 +431,11 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const b = await readJsonBody(req);
+      const rcCheck = await verifyRecaptcha(b.recaptcha_token, 'admissions');
+      if (!rcCheck.ok) {
+        sendJson(req, res, { error: 'reCAPTCHA verification failed. Please try again.' }, 403);
+        return;
+      }
       const full_name = cleanStr(b.full_name, 100);
       const email = cleanStr(b.email, 150);
       const contact = cleanStr(b.contact, 20);
@@ -385,10 +457,11 @@ const server = http.createServer(async (req, res) => {
       }
 
       const ref = generateRef('ADM');
-      db.prepare(
+      await query(
         `INSERT INTO admissions (reference_id, full_name, email, contact, address, guardian_name, class_applying, stream, previous_school, message, gdpr_consent)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`
-      ).run(ref, full_name, email, contact, address, guardian_name, class_applying, stream, previous_school, message);
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [ref, full_name, email, contact, address, guardian_name, class_applying, stream, previous_school, message]
+      );
 
       sendJson(req, res, { success: true, reference_id: ref }, 201);
       return;
@@ -400,6 +473,11 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const b = await readJsonBody(req);
+      const rcCheck = await verifyRecaptcha(b.recaptcha_token, 'contacts');
+      if (!rcCheck.ok) {
+        sendJson(req, res, { error: 'reCAPTCHA verification failed. Please try again.' }, 403);
+        return;
+      }
       const full_name = cleanStr(b.full_name, 100);
       const email = cleanStr(b.email, 150);
       const contact = cleanStr(b.contact, 20);
@@ -418,10 +496,11 @@ const server = http.createServer(async (req, res) => {
       }
 
       const ref = generateRef('MSG');
-      db.prepare(
+      await query(
         `INSERT INTO contacts (reference_id, full_name, email, contact, address, subject, message, gdpr_consent)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
-      ).run(ref, full_name, email, contact, address, subject, message);
+         VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+        [ref, full_name, email, contact, address, subject, message]
+      );
 
       sendJson(req, res, { success: true, reference_id: ref }, 201);
       return;
@@ -433,6 +512,11 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const b = await readJsonBody(req);
+      const rcCheck = await verifyRecaptcha(b.recaptcha_token, 'gdpr');
+      if (!rcCheck.ok) {
+        sendJson(req, res, { error: 'reCAPTCHA verification failed. Please try again.' }, 403);
+        return;
+      }
       const full_name = cleanStr(b.full_name, 100);
       const email = cleanStr(b.email, 150);
       const request_type = cleanStr(b.request_type, 30);
@@ -444,10 +528,11 @@ const server = http.createServer(async (req, res) => {
       }
 
       const ref = generateRef('GDPR');
-      db.prepare(
+      await query(
         `INSERT INTO gdpr_requests (reference_id, full_name, email, request_type, details)
-         VALUES (?, ?, ?, ?, ?)`
-      ).run(ref, full_name, email, request_type, details);
+         VALUES (?, ?, ?, ?, ?)`,
+        [ref, full_name, email, request_type, details]
+      );
 
       sendJson(req, res, { success: true, reference_id: ref }, 201);
       return;
@@ -459,12 +544,121 @@ const server = http.createServer(async (req, res) => {
       const functional = b.functional ? 1 : 0;
       const analytics = b.analytics ? 1 : 0;
       const policy_version = cleanStr(b.policy_version || '1.0', 16);
-      db.prepare(
+      await query(
         `INSERT INTO cookie_consents (consent_id, essential, functional, analytics, policy_version)
-         VALUES (?, 1, ?, ?, ?)`
-      ).run(consent_id, functional, analytics, policy_version);
+         VALUES (?, 1, ?, ?, ?)`,
+        [consent_id, functional, analytics, policy_version]
+      );
       sendJson(req, res, { success: true }, 201);
       return;
+    }
+
+    // -------------------------------------------------------------------------
+    // Google OAuth 2.0 for Admin Portal
+    // -------------------------------------------------------------------------
+    if (pathname === '/auth/google' && method === 'GET') {
+      if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+        redirectToAdminError(res, 'Google Sign-In is not configured.');
+        return;
+      }
+      const state = crypto.randomBytes(24).toString('hex');
+      const callbackUrl = GOOGLE_CALLBACK_URL || `${siteUrl}/auth/google/callback`;
+      const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+      authUrl.searchParams.set('client_id', GOOGLE_CLIENT_ID);
+      authUrl.searchParams.set('redirect_uri', callbackUrl);
+      authUrl.searchParams.set('response_type', 'code');
+      authUrl.searchParams.set('scope', 'openid email profile');
+      authUrl.searchParams.set('state', state);
+      authUrl.searchParams.set('prompt', 'select_account');
+
+      res.writeHead(302, {
+        'Set-Cookie': buildOAuthStateCookie(state, 600),
+        Location: authUrl.toString(),
+      });
+      res.end();
+      return;
+    }
+
+    if (pathname === '/auth/google/callback' && method === 'GET') {
+      if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+        redirectToAdminError(res, 'Google Sign-In is not configured.', true);
+        return;
+      }
+      const oauthError = rawUrl.searchParams.get('error');
+      if (oauthError) {
+        redirectToAdminError(res, 'Google Sign-In was cancelled or denied.', true);
+        return;
+      }
+      const code = String(rawUrl.searchParams.get('code') || '').trim();
+      const returnedState = String(rawUrl.searchParams.get('state') || '').trim();
+      const cookies = parseCookies(req.headers.cookie || '');
+      const savedState = String(cookies[OAUTH_STATE_COOKIE] || '').trim();
+
+      if (!code || !returnedState || !savedState) {
+        redirectToAdminError(res, 'Invalid or expired Google Sign-In session. Please try again.', true);
+        return;
+      }
+      const a = Buffer.from(returnedState, 'utf8');
+      const bBuf = Buffer.from(savedState, 'utf8');
+      if (a.length !== bBuf.length || !crypto.timingSafeEqual(a, bBuf)) {
+        redirectToAdminError(res, 'Security state mismatch during Google Sign-In. Please try again.', true);
+        return;
+      }
+
+      try {
+        const callbackUrl = GOOGLE_CALLBACK_URL || `${siteUrl}/auth/google/callback`;
+        const tokenResp = await fetch('https://oauth2.googleapis.com/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            code,
+            client_id: GOOGLE_CLIENT_ID,
+            client_secret: GOOGLE_CLIENT_SECRET,
+            redirect_uri: callbackUrl,
+            grant_type: 'authorization_code',
+          }).toString(),
+        });
+        if (!tokenResp.ok) {
+          redirectToAdminError(res, 'Failed to exchange Google authorization code.', true);
+          return;
+        }
+        const tokenData = await tokenResp.json();
+        if (!tokenData.access_token) {
+          redirectToAdminError(res, 'Google did not return an access token.', true);
+          return;
+        }
+
+        const profileResp = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` },
+        });
+        if (!profileResp.ok) {
+          redirectToAdminError(res, 'Failed to fetch Google account profile.', true);
+          return;
+        }
+        const profile = await profileResp.json();
+        const email = String(profile.email || '').trim().toLowerCase();
+
+        if (profile.email_verified !== true || !email) {
+          redirectToAdminError(res, 'Your Google email address must be verified.', true);
+          return;
+        }
+        if (!ALLOWED_ADMIN_EMAILS.length || !ALLOWED_ADMIN_EMAILS.includes(email)) {
+          redirectToAdminError(res, 'This Google account is not authorized for admin access.', true);
+          return;
+        }
+
+        const sessionToken = signToken(email);
+        res.writeHead(302, {
+          'Set-Cookie': [buildOAuthStateCookie('', 0), buildSessionCookie(sessionToken)],
+          Location: '/admin',
+        });
+        res.end();
+        return;
+      } catch (err) {
+        console.error('[Google OAuth Error]', err.message);
+        redirectToAdminError(res, 'Unable to complete Google Sign-In. Please try again.', true);
+        return;
+      }
     }
 
     // -------------------------------------------------------------------------
@@ -476,9 +670,15 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const b = await readJsonBody(req, 8 * 1024);
+      const rcCheck = await verifyRecaptcha(b.recaptcha_token, 'admin_login');
+      if (!rcCheck.ok) {
+        sendJson(req, res, { error: 'reCAPTCHA verification failed. Please try again.' }, 403, true);
+        return;
+      }
       const username = cleanStr(b.username, 64);
       const password = String(b.password || '');
-      const admin = db.prepare('SELECT id, username, password_hash FROM admins WHERE username = ?').get(username);
+      const adminRows = await query('SELECT id, username, password_hash FROM admins WHERE username = ? LIMIT 1', [username]);
+      const admin = adminRows[0];
       if (!admin || !verifyPassword(password, admin.password_hash)) {
         sendJson(req, res, { error: 'Invalid username or password.' }, 401, true);
         return;
@@ -503,33 +703,46 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/api/admin/stats' && method === 'GET') {
-        const admissionsTotal = db.prepare('SELECT COUNT(*) AS c FROM admissions').get().c;
-        const admissionsNew = db.prepare("SELECT COUNT(*) AS c FROM admissions WHERE status = 'new'").get().c;
-        const contactsTotal = db.prepare('SELECT COUNT(*) AS c FROM contacts').get().c;
-        const contactsNew = db.prepare("SELECT COUNT(*) AS c FROM contacts WHERE status = 'new'").get().c;
-        const gdprTotal = db.prepare('SELECT COUNT(*) AS c FROM gdpr_requests').get().c;
-        const gdprPending = db.prepare("SELECT COUNT(*) AS c FROM gdpr_requests WHERE status = 'pending'").get().c;
-        const blogsPublished = db.prepare('SELECT COUNT(*) AS c FROM blogs WHERE published = 1').get().c;
-        const consentsTotal = db.prepare('SELECT COUNT(*) AS c FROM cookie_consents').get().c;
-        const staffTotal = db.prepare('SELECT COUNT(*) AS c FROM staff_members').get().c;
-        const managementTotal = db.prepare('SELECT COUNT(*) AS c FROM management_committee').get().c;
+        const [
+          admTotalRows, admNewRows, cntTotalRows, cntNewRows,
+          gdprTotalRows, gdprPendRows, blogPubRows, consentRows,
+          staffRows, mgmtRows,
+        ] = await Promise.all([
+          query('SELECT COUNT(*) AS c FROM admissions'),
+          query("SELECT COUNT(*) AS c FROM admissions WHERE status = 'new'"),
+          query('SELECT COUNT(*) AS c FROM contacts'),
+          query("SELECT COUNT(*) AS c FROM contacts WHERE status = 'new'"),
+          query('SELECT COUNT(*) AS c FROM gdpr_requests'),
+          query("SELECT COUNT(*) AS c FROM gdpr_requests WHERE status = 'pending'"),
+          query('SELECT COUNT(*) AS c FROM blogs WHERE published = 1'),
+          query('SELECT COUNT(*) AS c FROM cookie_consents'),
+          query('SELECT COUNT(*) AS c FROM staff_members'),
+          query('SELECT COUNT(*) AS c FROM management_committee'),
+        ]);
         sendJson(req, res, {
-          admissionsTotal, admissionsNew, contactsTotal, contactsNew,
-          gdprTotal, gdprPending, blogsPublished, consentsTotal,
-          staffTotal, managementTotal,
+          admissionsTotal: admTotalRows[0].c,
+          admissionsNew: admNewRows[0].c,
+          contactsTotal: cntTotalRows[0].c,
+          contactsNew: cntNewRows[0].c,
+          gdprTotal: gdprTotalRows[0].c,
+          gdprPending: gdprPendRows[0].c,
+          blogsPublished: blogPubRows[0].c,
+          consentsTotal: consentRows[0].c,
+          staffTotal: staffRows[0].c,
+          managementTotal: mgmtRows[0].c,
         }, 200, true);
         return;
       }
 
       if (pathname === '/api/admin/staff' && method === 'GET') {
-        const management = db.prepare('SELECT * FROM management_committee ORDER BY sort_order ASC').all();
-        const staff = db.prepare("SELECT * FROM staff_members ORDER BY CASE department WHEN 'high_school' THEN 1 WHEN 'junior_college' THEN 2 ELSE 3 END, sort_order ASC").all();
+        const management = await query('SELECT * FROM management_committee ORDER BY sort_order ASC');
+        const staff = await query("SELECT * FROM staff_members ORDER BY CASE department WHEN 'high_school' THEN 1 WHEN 'junior_college' THEN 2 ELSE 3 END, sort_order ASC");
         sendJson(req, res, { management, staff }, 200, true);
         return;
       }
 
       if (pathname === '/api/admin/admissions' && method === 'GET') {
-        const items = db.prepare('SELECT * FROM admissions ORDER BY created_at DESC').all();
+        const items = await query('SELECT * FROM admissions ORDER BY created_at DESC');
         sendJson(req, res, { items }, 200, true);
         return;
       }
@@ -543,19 +756,19 @@ const server = http.createServer(async (req, res) => {
             sendJson(req, res, { error: 'Invalid status' }, 400, true);
             return;
           }
-          db.prepare('UPDATE admissions SET status = ? WHERE id = ?').run(b.status, id);
+          await query('UPDATE admissions SET status = ? WHERE id = ?', [b.status, id]);
           sendJson(req, res, { success: true }, 200, true);
           return;
         }
         if (method === 'DELETE') {
-          db.prepare('DELETE FROM admissions WHERE id = ?').run(id);
+          await query('DELETE FROM admissions WHERE id = ?', [id]);
           sendJson(req, res, { success: true }, 200, true);
           return;
         }
       }
 
       if (pathname === '/api/admin/contacts' && method === 'GET') {
-        const items = db.prepare('SELECT * FROM contacts ORDER BY created_at DESC').all();
+        const items = await query('SELECT * FROM contacts ORDER BY created_at DESC');
         sendJson(req, res, { items }, 200, true);
         return;
       }
@@ -569,19 +782,19 @@ const server = http.createServer(async (req, res) => {
             sendJson(req, res, { error: 'Invalid status' }, 400, true);
             return;
           }
-          db.prepare('UPDATE contacts SET status = ? WHERE id = ?').run(b.status, id);
+          await query('UPDATE contacts SET status = ? WHERE id = ?', [b.status, id]);
           sendJson(req, res, { success: true }, 200, true);
           return;
         }
         if (method === 'DELETE') {
-          db.prepare('DELETE FROM contacts WHERE id = ?').run(id);
+          await query('DELETE FROM contacts WHERE id = ?', [id]);
           sendJson(req, res, { success: true }, 200, true);
           return;
         }
       }
 
       if (pathname === '/api/admin/gdpr' && method === 'GET') {
-        const items = db.prepare('SELECT * FROM gdpr_requests ORDER BY created_at DESC').all();
+        const items = await query('SELECT * FROM gdpr_requests ORDER BY created_at DESC');
         sendJson(req, res, { items }, 200, true);
         return;
       }
@@ -594,13 +807,13 @@ const server = http.createServer(async (req, res) => {
           sendJson(req, res, { error: 'Invalid status' }, 400, true);
           return;
         }
-        db.prepare('UPDATE gdpr_requests SET status = ? WHERE id = ?').run(b.status, id);
+        await query('UPDATE gdpr_requests SET status = ? WHERE id = ?', [b.status, id]);
         sendJson(req, res, { success: true }, 200, true);
         return;
       }
 
       if (pathname === '/api/admin/blogs' && method === 'GET') {
-        const items = db.prepare('SELECT * FROM blogs ORDER BY published_at DESC, id DESC').all();
+        const items = await query('SELECT * FROM blogs ORDER BY published_at DESC, id DESC');
         sendJson(req, res, { items }, 200, true);
         return;
       }
@@ -625,10 +838,11 @@ const server = http.createServer(async (req, res) => {
           sendJson(req, res, { error: 'Please complete all required blog fields.' }, 400, true);
           return;
         }
-        db.prepare(
+        await query(
           `INSERT INTO blogs (slug, title, meta_title, meta_description, meta_keywords, category, author, cover_image, cover_alt, reading_time, excerpt, content, published, published_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, 'Model Highschool Academic Team', ?, ?, ?, ?, ?, ?, ?, datetime('now'))`
-        ).run(slug, title, meta_title, meta_description, meta_keywords, category, cover_image, cover_alt, reading_time, excerpt, content, published, published_at);
+           VALUES (?, ?, ?, ?, ?, ?, 'Model Highschool Academic Team', ?, ?, ?, ?, ?, ?, ?, NOW())`,
+          [slug, title, meta_title, meta_description, meta_keywords, category, cover_image, cover_alt, reading_time, excerpt, content, published, published_at]
+        );
 
         sendJson(req, res, { success: true, slug }, 201, true);
         return;
@@ -652,23 +866,24 @@ const server = http.createServer(async (req, res) => {
           const published = b.published ? 1 : 0;
           const reading_time = Math.max(2, Math.ceil(content.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 190));
 
-          db.prepare(
-            `UPDATE blogs SET slug = ?, title = ?, meta_title = ?, meta_description = ?, meta_keywords = ?, category = ?, cover_image = ?, cover_alt = ?, reading_time = ?, excerpt = ?, content = ?, published = ?, updated_at = datetime('now')
-             WHERE id = ?`
-          ).run(slug, title, meta_title, meta_description, meta_keywords, category, cover_image, cover_alt, reading_time, excerpt, content, published, id);
+          await query(
+            `UPDATE blogs SET slug = ?, title = ?, meta_title = ?, meta_description = ?, meta_keywords = ?, category = ?, cover_image = ?, cover_alt = ?, reading_time = ?, excerpt = ?, content = ?, published = ?, updated_at = NOW()
+             WHERE id = ?`,
+            [slug, title, meta_title, meta_description, meta_keywords, category, cover_image, cover_alt, reading_time, excerpt, content, published, id]
+          );
 
           sendJson(req, res, { success: true }, 200, true);
           return;
         }
         if (method === 'DELETE') {
-          db.prepare('DELETE FROM blogs WHERE id = ?').run(id);
+          await query('DELETE FROM blogs WHERE id = ?', [id]);
           sendJson(req, res, { success: true }, 200, true);
           return;
         }
       }
 
       if (pathname === '/api/admin/export/admissions' && method === 'GET') {
-        const rows = db.prepare('SELECT * FROM admissions ORDER BY created_at DESC').all();
+        const rows = await query('SELECT * FROM admissions ORDER BY created_at DESC');
         const header = ['Reference ID', 'Full Name', 'Email', 'Contact', 'Address', 'Guardian', 'Class', 'Stream', 'Previous School', 'Status', 'Created At'].map(csvCell).join(',');
         const lines = rows.map((r) => [r.reference_id, r.full_name, r.email, r.contact, r.address, r.guardian_name, r.class_applying, r.stream, r.previous_school, r.status, r.created_at].map(csvCell).join(','));
         setSecurityHeaders(res, true);
@@ -680,7 +895,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (pathname === '/api/admin/export/contacts' && method === 'GET') {
-        const rows = db.prepare('SELECT * FROM contacts ORDER BY created_at DESC').all();
+        const rows = await query('SELECT * FROM contacts ORDER BY created_at DESC');
         const header = ['Reference ID', 'Full Name', 'Email', 'Contact', 'Address', 'Subject', 'Message', 'Status', 'Created At'].map(csvCell).join(',');
         const lines = rows.map((r) => [r.reference_id, r.full_name, r.email, r.contact, r.address, r.subject, r.message, r.status, r.created_at].map(csvCell).join(','));
         setSecurityHeaders(res, true);
@@ -699,24 +914,33 @@ const server = http.createServer(async (req, res) => {
     // Server-Side Rendered (SSR) Public Pages for Peak Google & Bing SEO
     // -------------------------------------------------------------------------
     if (method === 'GET' || method === 'HEAD') {
-      const getStaffCounts = () => {
-        const highSchool = db.prepare("SELECT COUNT(*) AS c FROM staff_members WHERE department = 'high_school'").get().c;
-        const juniorCollege = db.prepare("SELECT COUNT(*) AS c FROM staff_members WHERE department = 'junior_college'").get().c;
-        const nonTeaching = db.prepare("SELECT COUNT(*) AS c FROM staff_members WHERE department = 'non_teaching'").get().c;
+      const getStaffCounts = async () => {
+        const [hsRows, jcRows, ntRows] = await Promise.all([
+          query("SELECT COUNT(*) AS c FROM staff_members WHERE department = 'high_school'"),
+          query("SELECT COUNT(*) AS c FROM staff_members WHERE department = 'junior_college'"),
+          query("SELECT COUNT(*) AS c FROM staff_members WHERE department = 'non_teaching'"),
+        ]);
+        const highSchool = hsRows[0].c;
+        const juniorCollege = jcRows[0].c;
+        const nonTeaching = ntRows[0].c;
         return { highSchool, juniorCollege, nonTeaching, totalStaff: highSchool + juniorCollege + nonTeaching };
       };
 
       if (pathname === '/') {
-        const latestBlogs = db
-          .prepare('SELECT slug, title, category, author, cover_image, cover_alt, reading_time, excerpt, published_at FROM blogs WHERE published = 1 ORDER BY featured DESC, published_at DESC LIMIT 3')
-          .all();
-        const management = db.prepare('SELECT * FROM management_committee ORDER BY sort_order ASC').all();
-        sendHtml(req, res, renderHomePage({ siteUrl, latestBlogs, counts: getStaffCounts(), management }));
+        const [latestBlogs, management, counts] = await Promise.all([
+          query('SELECT slug, title, category, author, cover_image, cover_alt, reading_time, excerpt, published_at FROM blogs WHERE published = 1 ORDER BY featured DESC, published_at DESC LIMIT 3'),
+          query('SELECT * FROM management_committee ORDER BY sort_order ASC'),
+          getStaffCounts(),
+        ]);
+        sendHtml(req, res, renderHomePage({ siteUrl, latestBlogs, counts, management }));
         return;
       }
       if (pathname === '/about') {
-        const management = db.prepare('SELECT * FROM management_committee ORDER BY sort_order ASC').all();
-        sendHtml(req, res, renderAboutPage({ siteUrl, management, counts: getStaffCounts() }));
+        const [management, counts] = await Promise.all([
+          query('SELECT * FROM management_committee ORDER BY sort_order ASC'),
+          getStaffCounts(),
+        ]);
+        sendHtml(req, res, renderAboutPage({ siteUrl, management, counts }));
         return;
       }
       if (pathname === '/academics') {
@@ -724,10 +948,12 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       if (pathname === '/staff') {
-        const management = db.prepare('SELECT * FROM management_committee ORDER BY sort_order ASC').all();
-        const highSchool = db.prepare("SELECT * FROM staff_members WHERE department = 'high_school' ORDER BY sort_order ASC").all();
-        const juniorCollege = db.prepare("SELECT * FROM staff_members WHERE department = 'junior_college' ORDER BY sort_order ASC").all();
-        const nonTeaching = db.prepare("SELECT * FROM staff_members WHERE department = 'non_teaching' ORDER BY sort_order ASC").all();
+        const [management, highSchool, juniorCollege, nonTeaching] = await Promise.all([
+          query('SELECT * FROM management_committee ORDER BY sort_order ASC'),
+          query("SELECT * FROM staff_members WHERE department = 'high_school' ORDER BY sort_order ASC"),
+          query("SELECT * FROM staff_members WHERE department = 'junior_college' ORDER BY sort_order ASC"),
+          query("SELECT * FROM staff_members WHERE department = 'non_teaching' ORDER BY sort_order ASC"),
+        ]);
         sendHtml(req, res, renderStaffPage({ siteUrl, management, highSchool, juniorCollege, nonTeaching }));
         return;
       }
@@ -746,9 +972,9 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/blogs') {
         const activeCategory = cleanStr(rawUrl.searchParams.get('category') || '', 60);
         const searchQuery = cleanStr(rawUrl.searchParams.get('q') || '', 100);
-        const catRows = db
-          .prepare('SELECT DISTINCT category FROM blogs WHERE published = 1 ORDER BY category ASC')
-          .all();
+        const catRows = await query(
+          'SELECT DISTINCT category FROM blogs WHERE published = 1 ORDER BY category ASC'
+        );
         const categories = catRows.map((r) => r.category);
 
         let sql = 'SELECT slug, title, category, author, cover_image, cover_alt, reading_time, excerpt, published_at FROM blogs WHERE published = 1';
@@ -763,20 +989,22 @@ const server = http.createServer(async (req, res) => {
           params.push(like, like, like, like);
         }
         sql += ' ORDER BY featured DESC, published_at DESC';
-        const posts = db.prepare(sql).all(...params);
+        const posts = await query(sql, params);
         sendHtml(req, res, renderBlogsHubPage({ siteUrl, posts, categories, activeCategory, searchQuery }));
         return;
       }
       if (pathname.startsWith('/blogs/')) {
         const slug = pathname.slice('/blogs/'.length).trim();
-        const post = db.prepare('SELECT * FROM blogs WHERE slug = ? AND published = 1').get(slug);
+        const postRows = await query('SELECT * FROM blogs WHERE slug = ? AND published = 1 LIMIT 1', [slug]);
+        const post = postRows[0];
         if (!post) {
           sendHtml(req, res, renderNotFoundPage({ siteUrl, pathname }), 404);
           return;
         }
-        const relatedPosts = db
-          .prepare('SELECT slug, title, category, author, cover_image, cover_alt, reading_time, excerpt, published_at FROM blogs WHERE published = 1 AND slug != ? ORDER BY (category = ?) DESC, published_at DESC LIMIT 3')
-          .all(slug, post.category);
+        const relatedPosts = await query(
+          'SELECT slug, title, category, author, cover_image, cover_alt, reading_time, excerpt, published_at FROM blogs WHERE published = 1 AND slug != ? ORDER BY (category = ?) DESC, published_at DESC LIMIT 3',
+          [slug, post.category]
+        );
         sendHtml(req, res, renderBlogPostPage({ siteUrl, post, relatedPosts }));
         return;
       }
@@ -799,7 +1027,8 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/admin') {
         const session = getAdminSession(req);
         if (!session) {
-          sendHtml(req, res, renderAdminLoginPage({ siteUrl }), 200, true);
+          const oauthError = cleanStr(rawUrl.searchParams.get('error') || '', 200);
+          sendHtml(req, res, renderAdminLoginPage({ siteUrl, oauthError }), 200, true);
         } else {
           sendHtml(req, res, renderAdminDashboardPage({ siteUrl, adminUser: session.u }), 200, true);
         }
@@ -816,17 +1045,33 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`\nModel Highschool And Junior College, Karanja Ghadge`);
-  console.log(`Server running at http://localhost:${PORT}`);
-  console.log(`Sitemap XML:    http://localhost:${PORT}/sitemap.xml`);
-  console.log(`Robots TXT:     http://localhost:${PORT}/robots.txt`);
-  console.log(`Admin Portal:   http://localhost:${PORT}/admin\n`);
-});
+async function start() {
+  try {
+    await initDb();
+    server.listen(PORT, HOST, () => {
+      console.log(`\nModel Highschool And Junior College, Karanja Ghadge`);
+      console.log(`Server running at http://localhost:${PORT}`);
+      console.log(`Database:       MySQL (${process.env.DB_NAME || 'school_db'})`);
+      console.log(`Sitemap XML:    http://localhost:${PORT}/sitemap.xml`);
+      console.log(`Robots TXT:     http://localhost:${PORT}/robots.txt`);
+      console.log(`Admin Portal:   http://localhost:${PORT}/admin\n`);
+    });
+  } catch (err) {
+    console.error('[Startup Error] Failed to initialize MySQL database:', err.message);
+    process.exit(1);
+  }
+}
+
+start();
 
 function shutdown() {
   server.close(() => {
-    process.exit(0);
+    try {
+      const pool = getPool();
+      pool.end(() => process.exit(0));
+    } catch {
+      process.exit(0);
+    }
   });
 }
 process.on('SIGINT', shutdown);

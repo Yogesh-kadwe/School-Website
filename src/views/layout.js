@@ -1,6 +1,6 @@
 'use strict';
 
-const { SCHOOL, JS_VERSION, getRelativePrefix } = require('../config');
+const { SCHOOL, JS_VERSION, RECAPTCHA_SITE_KEY, getRelativePrefix } = require('../config');
 const { renderSeoHead, escapeHtml, escapeAttr } = require('../seo');
 
 const NAV_LINKS = [
@@ -60,10 +60,14 @@ function renderLayout({
     }" ${active ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
   }).join('');
 
+  const recaptchaHead = RECAPTCHA_SITE_KEY
+    ? `\n  <meta name="recaptcha-site-key" content="${escapeAttr(RECAPTCHA_SITE_KEY)}">\n  <script src="https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(RECAPTCHA_SITE_KEY)}" async defer></script>`
+    : '';
+
   return `<!DOCTYPE html>
 <html lang="en-IN">
 <head>
-  ${head}
+  ${head}${recaptchaHead}
 </head>
 <body class="bg-ivory text-ink antialiased selection:bg-gold-soft selection:text-navy">
   <div id="scroll-progress" aria-hidden="true"></div>

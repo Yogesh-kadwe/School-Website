@@ -4,7 +4,11 @@ const { SCHOOL, ADMIN_JS_VERSION } = require('../config');
 const { escapeHtml } = require('../seo');
 const { renderLayout } = require('./layout');
 
-function renderAdminLoginPage({ siteUrl }) {
+function renderAdminLoginPage({ siteUrl, oauthError = '' }) {
+  const oauthErrorBox = oauthError
+    ? `<div role="alert" class="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-medium text-red-700">${escapeHtml(oauthError)}</div>`
+    : '';
+
   const body = `
     <section class="mx-auto max-w-md px-4 py-16 sm:py-24">
       <div class="rounded-3xl border border-ivory-line bg-white p-8 shadow-elevated">
@@ -13,6 +17,8 @@ function renderAdminLoginPage({ siteUrl }) {
           <h1 class="font-display text-3xl font-bold text-navy">Admin Portal</h1>
           <p class="mt-1 text-sm text-ink-muted">${escapeHtml(SCHOOL.name)}</p>
         </div>
+
+        ${oauthErrorBox}
 
         <form id="admin-login-form" class="space-y-4">
           <div>
@@ -24,8 +30,25 @@ function renderAdminLoginPage({ siteUrl }) {
             <input id="admin-pass" name="password" type="password" required autocomplete="current-password" class="form-field" placeholder="••••••••">
           </div>
           <div id="admin-login-error" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-medium text-red-700"></div>
-          <button type="submit" class="btn-primary w-full py-3 text-sm">Sign In Securely</button>
+          <button type="submit" class="btn-primary w-full min-h-[44px] py-3 text-sm">Sign In Securely</button>
         </form>
+
+        <div class="my-5 flex items-center gap-3 text-xs text-ink-muted">
+          <span class="h-px flex-1 bg-ivory-line"></span>
+          <span class="font-semibold uppercase tracking-wider">or</span>
+          <span class="h-px flex-1 bg-ivory-line"></span>
+        </div>
+
+        <a href="/auth/google" class="inline-flex w-full min-h-[44px] items-center justify-center gap-3 rounded-xl border border-ivory-line bg-white px-4 py-2.5 text-sm font-semibold text-navy shadow-sm hover:border-gold hover:bg-ivory transition-colors">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </a>
+
         <p class="mt-5 text-center text-xs text-ink-muted">Protected route · HttpOnly session cookie · Not indexed by search engines.</p>
       </div>
     </section>

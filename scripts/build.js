@@ -22,8 +22,26 @@ if (fs.existsSync(twBin)) {
   process.exit(1);
 }
 
-// Verify SQLite DB initializes cleanly
-const { getDb } = require('../src/db');
-const db = getDb();
-const blogCount = db.prepare('SELECT COUNT(*) AS c FROM blogs WHERE published = 1').get().c;
-console.log(`Build verification passed. Published SEO blogs seeded: ${blogCount}`);
+// Verify MySQL DB initializes cleanly only when MySQL env vars are configured
+const hasMysqlEnv = Boolean(
+  process.env.MYSQL_URL ||
+  process.env.DATABASE_URL ||
+  process.env.DB_HOST ||
+  process.env.DB_USER ||
+  process.env.DB_NAME
+);
+
+if (hasMysqlEnv) {
+  const { initDb, query, getPool } = require('../src/db');
+  (async () => {
+    await initDb();
+    const rows = await query('SELECT COUNT(*) AS c FROM blogs WHERE published = 1');
+    console.log(`Build verification passed. Published SEO blogs seeded: ${rows[0].c}`);
+    getPool().end();
+  })().catch((err) => {
+    console.error('MySQL build check failed:', err.message);
+    process.exit(1);
+  });
+} else {
+  console.log('Skipping MySQL DB check (no MySQL env vars set).');
+}

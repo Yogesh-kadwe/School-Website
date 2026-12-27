@@ -22,9 +22,21 @@ services:
         generateValue: true
       - key: SESSION_SECRET
         generateValue: true
-      - key: DB_PATH
-        value: ./data/school.db
+      - key: MYSQL_URL
+        sync: false
       - key: GOOGLE_SITE_VERIFICATION
         value: ""
       - key: BING_SITE_VERIFICATION
         value: ""
+      - key: RECAPTCHA_SITE_KEY
+        sync: false
+      - key: RECAPTCHA_SECRET_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
+      - key: ALLOWED_ADMIN_EMAILS
+        sync: false

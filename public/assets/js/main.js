@@ -363,9 +363,78 @@
   });
 
   // ---------------------------------------------------------------------------
+  // Google reCAPTCHA v3 Helper (site-wide page_view + fresh token per form)
+  // ---------------------------------------------------------------------------
+  const recaptchaMeta = document.querySelector('meta[name="recaptcha-site-key"]');
+  const recaptchaSiteKey = recaptchaMeta ? recaptchaMeta.getAttribute('content') || '' : '';
+
+  function waitForRecaptcha(timeoutMs = 5000) {
+    if (!recaptchaSiteKey) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const start = Date.now();
+      function check() {
+        if (window.grecaptcha && typeof window.grecaptcha.ready === 'function') {
+          window.grecaptcha.ready(() => resolve(window.grecaptcha));
+          return;
+        }
+        if (Date.now() - start >= timeoutMs) {
+          resolve(null);
+          return;
+        }
+        setTimeout(check, 100);
+      }
+      check();
+    });
+  }
+
+  async function getRecaptchaToken(action = 'submit') {
+    if (!recaptchaSiteKey) return '';
+    try {
+      const rc = await waitForRecaptcha();
+      if (!rc) return '';
+      return await rc.execute(recaptchaSiteKey, { action });
+    } catch {
+      return '';
+    }
+  }
+
+  window.getRecaptchaToken = getRecaptchaToken;
+
+  if (recaptchaSiteKey) {
+    getRecaptchaToken('page_view');
+
+    // Automatically attach hidden recaptcha_token input on standard form submits
+    document.addEventListener(
+      'submit',
+      (e) => {
+        const form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        let hidden = form.querySelector('input[name="recaptcha_token"]');
+        if (!hidden) {
+          hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = 'recaptcha_token';
+          form.appendChild(hidden);
+        }
+        // Populate asynchronously if needed for standard (non-AJAX) submits
+        const isAjaxManaged = ['admission-form', 'contact-form', 'gdpr-form', 'admin-login-form'].includes(form.id);
+        if (!isAjaxManaged && !hidden.value) {
+          e.preventDefault();
+          const action = (form.getAttribute('data-recaptcha-action') || 'form_submit').replace(/[^a-zA-Z0-9_]/g, '_');
+          getRecaptchaToken(action).then((tok) => {
+            hidden.value = tok || '';
+            form.submit();
+          });
+        }
+      },
+      true
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // AJAX Form Helper (Admissions, Contact, GDPR DSR)
   // ---------------------------------------------------------------------------
-  function bindAjaxForm(formId, feedbackId, endpoint, successFormatter) {
+  function bindAjaxForm(formId, feedbackId, endpoint, successFormatter, recaptchaAction = 'submit') {
     const form = document.getElementById(formId);
     const feedback = document.getElementById(feedbackId);
     if (!form || !feedback) return;
@@ -392,6 +461,19 @@
       });
       const consentInput = form.querySelector('input[name="gdpr_consent"]');
       if (consentInput) data.gdpr_consent = consentInput.checked;
+
+      if (recaptchaSiteKey) {
+        const token = await getRecaptchaToken(recaptchaAction);
+        data.recaptcha_token = token;
+        let hidden = form.querySelector('input[name="recaptcha_token"]');
+        if (!hidden) {
+          hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = 'recaptcha_token';
+          form.appendChild(hidden);
+        }
+        hidden.value = token;
+      }
 
       try {
         const res = await fetch(endpoint, {
@@ -428,21 +510,24 @@
     'admission-feedback',
     '/api/admissions',
     (res) =>
-      `Thank you! Your Admission Enquiry has been saved. Reference ID: ${res.reference_id}. Our desk will reach out within 1 working day.`
+      `Thank you! Your Admission Enquiry has been saved. Reference ID: ${res.reference_id}. Our desk will reach out within 1 working day.`,
+    'admissions'
   );
   bindAjaxForm(
     'contact-form',
     'contact-feedback',
     '/api/contacts',
     (res) =>
-      `Thank you for contacting us! Reference ID: ${res.reference_id}. We will respond promptly.`
+      `Thank you for contacting us! Reference ID: ${res.reference_id}. We will respond promptly.`,
+    'contacts'
   );
   bindAjaxForm(
     'gdpr-form',
     'gdpr-feedback',
     '/api/gdpr-requests',
     (res) =>
-      `Your GDPR request has been logged securely. Tracking ID: ${res.reference_id}. Our Privacy Desk will process it shortly.`
+      `Your GDPR request has been logged securely. Tracking ID: ${res.reference_id}. Our Privacy Desk will process it shortly.`,
+    'gdpr'
   );
 
   // ---------------------------------------------------------------------------

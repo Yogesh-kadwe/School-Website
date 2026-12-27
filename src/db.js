@@ -1,17 +1,9 @@
 'use strict';
 
-const fs = require('node:fs');
-const path = require('node:path');
 const crypto = require('node:crypto');
-const { DatabaseSync } = require('node:sqlite');
-const { DB_PATH, ADMIN_USER, ADMIN_PASS } = require('./config');
-
-function ensureDir(filePath) {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-}
+const util = require('node:util');
+const mysql = require('mysql2');
+const { DB_CONFIG, ADMIN_USER, ADMIN_PASS } = require('./config');
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -354,217 +346,205 @@ const SEED_BLOGS = [
   },
 ];
 
-let dbInstance = null;
+let poolInstance = null;
+let queryFn = null;
 
-function getDb() {
-  if (dbInstance) return dbInstance;
-  ensureDir(DB_PATH);
-  const db = new DatabaseSync(DB_PATH);
+function getPool() {
+  if (poolInstance) return poolInstance;
 
-  // Pragmas for durability & performance
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
-    PRAGMA busy_timeout = 5000;
-  `);
+  const isLocalHost = ['127.0.0.1', 'localhost', '::1'].includes(String(DB_CONFIG.host || '').toLowerCase());
 
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS admins (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT NOT NULL UNIQUE,
-      password_hash TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+  poolInstance = mysql.createPool({
+    host: DB_CONFIG.host,
+    port: DB_CONFIG.port,
+    user: DB_CONFIG.user,
+    password: DB_CONFIG.password,
+    database: DB_CONFIG.database,
+    connectionLimit: 10,
+    waitForConnections: true,
+    queueLimit: 0,
+    charset: 'utf8mb4',
+    dateStrings: true,
+    allowPublicKeyRetrieval: isLocalHost || process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
+  });
 
-    CREATE TABLE IF NOT EXISTS admissions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      reference_id TEXT NOT NULL UNIQUE,
-      full_name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      contact TEXT NOT NULL,
+  queryFn = util.promisify(poolInstance.query).bind(poolInstance);
+  return poolInstance;
+}
+
+function query(sql, params = []) {
+  if (!queryFn) getPool();
+  return queryFn(sql, params);
+}
+
+async function initDb() {
+  getPool();
+
+  const tables = [
+    `CREATE TABLE IF NOT EXISTS admins (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      username VARCHAR(100) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+    `CREATE TABLE IF NOT EXISTS admissions (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      reference_id VARCHAR(50) NOT NULL UNIQUE,
+      full_name VARCHAR(150) NOT NULL,
+      email VARCHAR(191) NOT NULL,
+      contact VARCHAR(30) NOT NULL,
       address TEXT NOT NULL,
-      guardian_name TEXT DEFAULT '',
-      class_applying TEXT NOT NULL,
-      stream TEXT DEFAULT 'General',
-      previous_school TEXT DEFAULT '',
-      message TEXT DEFAULT '',
-      gdpr_consent INTEGER NOT NULL DEFAULT 1,
-      status TEXT NOT NULL DEFAULT 'new',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      guardian_name VARCHAR(150) NOT NULL DEFAULT '',
+      class_applying VARCHAR(100) NOT NULL,
+      stream VARCHAR(100) NOT NULL DEFAULT 'General',
+      previous_school VARCHAR(200) NOT NULL DEFAULT '',
+      message TEXT,
+      gdpr_consent TINYINT(1) NOT NULL DEFAULT 1,
+      status VARCHAR(30) NOT NULL DEFAULT 'new',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_admissions_status (status, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
-    CREATE TABLE IF NOT EXISTS contacts (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      reference_id TEXT NOT NULL UNIQUE,
-      full_name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      contact TEXT NOT NULL,
+    `CREATE TABLE IF NOT EXISTS contacts (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      reference_id VARCHAR(50) NOT NULL UNIQUE,
+      full_name VARCHAR(150) NOT NULL,
+      email VARCHAR(191) NOT NULL,
+      contact VARCHAR(30) NOT NULL,
       address TEXT NOT NULL,
-      subject TEXT DEFAULT 'General Enquiry',
+      subject VARCHAR(150) NOT NULL DEFAULT 'General Enquiry',
       message TEXT NOT NULL,
-      gdpr_consent INTEGER NOT NULL DEFAULT 1,
-      status TEXT NOT NULL DEFAULT 'new',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      gdpr_consent TINYINT(1) NOT NULL DEFAULT 1,
+      status VARCHAR(30) NOT NULL DEFAULT 'new',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_contacts_status (status, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
-    CREATE TABLE IF NOT EXISTS blogs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT NOT NULL UNIQUE,
-      title TEXT NOT NULL,
-      meta_title TEXT NOT NULL,
+    `CREATE TABLE IF NOT EXISTS blogs (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      slug VARCHAR(191) NOT NULL UNIQUE,
+      title VARCHAR(255) NOT NULL,
+      meta_title VARCHAR(255) NOT NULL,
       meta_description TEXT NOT NULL,
       meta_keywords TEXT NOT NULL,
-      category TEXT NOT NULL DEFAULT 'Education',
-      author TEXT NOT NULL DEFAULT 'Model Highschool Academic Team',
-      cover_image TEXT NOT NULL DEFAULT 'assets/images/campus-hero.svg',
-      cover_alt TEXT NOT NULL,
-      reading_time INTEGER NOT NULL DEFAULT 5,
+      category VARCHAR(100) NOT NULL DEFAULT 'Education',
+      author VARCHAR(150) NOT NULL DEFAULT 'Model Highschool Academic Team',
+      cover_image VARCHAR(255) NOT NULL DEFAULT 'assets/images/campus-hero.svg',
+      cover_alt VARCHAR(255) NOT NULL,
+      reading_time INT NOT NULL DEFAULT 5,
       excerpt TEXT NOT NULL,
-      content TEXT NOT NULL,
-      featured INTEGER NOT NULL DEFAULT 0,
-      published INTEGER NOT NULL DEFAULT 1,
-      published_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      content LONGTEXT NOT NULL,
+      featured TINYINT(1) NOT NULL DEFAULT 0,
+      published TINYINT(1) NOT NULL DEFAULT 1,
+      published_at VARCHAR(30) NOT NULL,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      INDEX idx_blogs_slug (slug),
+      INDEX idx_blogs_published (published, published_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
-    CREATE TABLE IF NOT EXISTS management_committee (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      sort_order INTEGER NOT NULL DEFAULT 0,
-      name TEXT NOT NULL UNIQUE,
-      designation TEXT NOT NULL,
-      is_former INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+    `CREATE TABLE IF NOT EXISTS management_committee (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      sort_order INT NOT NULL DEFAULT 0,
+      name VARCHAR(191) NOT NULL UNIQUE,
+      designation VARCHAR(150) NOT NULL,
+      is_former TINYINT(1) NOT NULL DEFAULT 0,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
-    CREATE TABLE IF NOT EXISTS staff_members (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      sort_order INTEGER NOT NULL DEFAULT 0,
-      department TEXT NOT NULL CHECK (department IN ('high_school', 'junior_college', 'non_teaching')),
-      name TEXT NOT NULL,
-      designation TEXT NOT NULL,
-      subject_role TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      UNIQUE(department, name, designation, subject_role)
-    );
+    `CREATE TABLE IF NOT EXISTS staff_members (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      sort_order INT NOT NULL DEFAULT 0,
+      department ENUM('high_school', 'junior_college', 'non_teaching') NOT NULL,
+      name VARCHAR(150) NOT NULL,
+      designation VARCHAR(120) NOT NULL,
+      subject_role VARCHAR(150) NOT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY uniq_staff_member (department, name, designation, subject_role),
+      INDEX idx_staff_dept (department, sort_order)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
-    CREATE TABLE IF NOT EXISTS gdpr_requests (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      reference_id TEXT NOT NULL UNIQUE,
-      full_name TEXT NOT NULL,
-      email TEXT NOT NULL,
-      request_type TEXT NOT NULL,
-      details TEXT DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'pending',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+    `CREATE TABLE IF NOT EXISTS gdpr_requests (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      reference_id VARCHAR(50) NOT NULL UNIQUE,
+      full_name VARCHAR(150) NOT NULL,
+      email VARCHAR(191) NOT NULL,
+      request_type VARCHAR(50) NOT NULL,
+      details TEXT,
+      status VARCHAR(30) NOT NULL DEFAULT 'pending',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
-    CREATE TABLE IF NOT EXISTS cookie_consents (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      consent_id TEXT NOT NULL,
-      essential INTEGER NOT NULL DEFAULT 1,
-      functional INTEGER NOT NULL DEFAULT 0,
-      analytics INTEGER NOT NULL DEFAULT 0,
-      policy_version TEXT NOT NULL DEFAULT '1.0',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+    `CREATE TABLE IF NOT EXISTS cookie_consents (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      consent_id VARCHAR(100) NOT NULL,
+      essential TINYINT(1) NOT NULL DEFAULT 1,
+      functional TINYINT(1) NOT NULL DEFAULT 0,
+      analytics TINYINT(1) NOT NULL DEFAULT 0,
+      policy_version VARCHAR(20) NOT NULL DEFAULT '1.0',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  ];
 
-    CREATE INDEX IF NOT EXISTS idx_blogs_slug ON blogs(slug);
-    CREATE INDEX IF NOT EXISTS idx_blogs_published ON blogs(published, published_at DESC);
-    CREATE INDEX IF NOT EXISTS idx_admissions_status ON admissions(status, created_at DESC);
-    CREATE INDEX IF NOT EXISTS idx_contacts_status ON contacts(status, created_at DESC);
-    CREATE INDEX IF NOT EXISTS idx_staff_dept ON staff_members(department, sort_order ASC);
-  `);
+  for (const ddl of tables) {
+    await query(ddl);
+  }
 
   // Seed default admin if none exists for ADMIN_USER
-  const existingAdmin = db.prepare('SELECT id FROM admins WHERE username = ?').get(ADMIN_USER);
-  if (!existingAdmin) {
-    db.prepare('INSERT INTO admins (username, password_hash) VALUES (?, ?)').run(
+  const existingAdmins = await query('SELECT id FROM admins WHERE username = ? LIMIT 1', [ADMIN_USER]);
+  if (existingAdmins.length === 0) {
+    await query('INSERT INTO admins (username, password_hash) VALUES (?, ?)', [
       ADMIN_USER,
-      hashPassword(ADMIN_PASS)
-    );
+      hashPassword(ADMIN_PASS),
+    ]);
   }
 
   // Seed Management Committee (3 exact records) idempotently
-  const insertMgmt = db.prepare(`
-    INSERT OR IGNORE INTO management_committee (sort_order, name, designation, is_former)
-    VALUES (?, ?, ?, ?)
-  `);
   for (const m of SEED_MANAGEMENT) {
-    insertMgmt.run(m.sort_order, m.name, m.designation, m.is_former);
-  }
-
-  // Seed School Staff (61 exact records: 27 HS + 24 JC + 10 NT) idempotently
-  const insertStaff = db.prepare(`
-    INSERT OR IGNORE INTO staff_members (sort_order, department, name, designation, subject_role)
-    VALUES (?, ?, ?, ?, ?)
-  `);
-  for (const s of SEED_STAFF) {
-    insertStaff.run(s.sort_order, s.department, s.name, s.designation, s.subject_role);
-  }
-
-  // Seed SEO blog articles idempotently
-  const insertBlog = db.prepare(`
-    INSERT OR IGNORE INTO blogs (
-      slug, title, meta_title, meta_description, meta_keywords,
-      category, author, cover_image, cover_alt, reading_time,
-      excerpt, content, featured, published, published_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, datetime('now'))
-  `);
-  for (const post of SEED_BLOGS) {
-    insertBlog.run(
-      post.slug,
-      post.title,
-      post.meta_title,
-      post.meta_description,
-      post.meta_keywords,
-      post.category,
-      post.author,
-      post.cover_image,
-      post.cover_alt,
-      post.reading_time,
-      post.excerpt,
-      post.content,
-      post.featured,
-      post.published_at
+    await query(
+      `INSERT IGNORE INTO management_committee (sort_order, name, designation, is_former)
+       VALUES (?, ?, ?, ?)`,
+      [m.sort_order, m.name, m.designation, m.is_former]
     );
   }
 
-  // Update the existing first seeded blog if it still holds the old "1988/8-10" copy
-  const firstBlog = db.prepare("SELECT id, title FROM blogs WHERE slug = 'top-reasons-to-choose-model-highschool-karanja-ghadge'").get();
-  if (firstBlog && !firstBlog.title.includes('1960')) {
-    const updated = SEED_BLOGS[0];
-    db.prepare(`
-      UPDATE blogs
-      SET title = ?, meta_title = ?, meta_description = ?, meta_keywords = ?, excerpt = ?, content = ?, updated_at = datetime('now')
-      WHERE id = ?
-    `).run(updated.title, updated.meta_title, updated.meta_description, updated.meta_keywords, updated.excerpt, updated.content, firstBlog.id);
+  // Seed School Staff (61 exact records: 27 HS + 24 JC + 10 NT) idempotently
+  for (const s of SEED_STAFF) {
+    await query(
+      `INSERT IGNORE INTO staff_members (sort_order, department, name, designation, subject_role)
+       VALUES (?, ?, ?, ?, ?)`,
+      [s.sort_order, s.department, s.name, s.designation, s.subject_role]
+    );
   }
 
-  // Ensure existing seeded blog rows have zero legacy "AV" references
-  const legacyBlogs = db.prepare("SELECT id, slug, author, cover_alt, content FROM blogs").all();
-  const updateBlogText = db.prepare(`
-    UPDATE blogs SET author = ?, cover_alt = ?, content = ?, updated_at = datetime('now') WHERE id = ?
-  `);
-  for (const row of legacyBlogs) {
-    const cleanText = (s) =>
-      String(s || '')
-        .replace(/AV\s*[–—-]\s*Model High\s*School/gi, 'Model Highschool')
-        .replace(/AV\s+Model\s+High\s*School/gi, 'Model Highschool')
-        .replace(/at\s+AV\s+Model\b/gi, 'at Model Highschool')
-        .replace(/,\s*AV\s+Model\b/gi, '')
-        .replace(/\bour\s+AV\s+educational\s+philosophy\b/gi, 'our school’s educational philosophy')
-        .replace(/\bAV\s+Academic\s+Team\b/gi, 'Model Highschool Academic Team');
-    const a = cleanText(row.author);
-    const cAlt = cleanText(row.cover_alt);
-    const cBody = cleanText(row.content);
-    if (a !== row.author || cAlt !== row.cover_alt || cBody !== row.content) {
-      updateBlogText.run(a, cAlt, cBody, row.id);
-    }
+  // Seed SEO blog articles (7 exact posts) idempotently
+  for (const post of SEED_BLOGS) {
+    await query(
+      `INSERT IGNORE INTO blogs (
+        slug, title, meta_title, meta_description, meta_keywords,
+        category, author, cover_image, cover_alt, reading_time,
+        excerpt, content, featured, published, published_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, NOW())`,
+      [
+        post.slug,
+        post.title,
+        post.meta_title,
+        post.meta_description,
+        post.meta_keywords,
+        post.category,
+        post.author,
+        post.cover_image,
+        post.cover_alt,
+        post.reading_time,
+        post.excerpt,
+        post.content,
+        post.featured,
+        post.published_at,
+      ]
+    );
   }
 
-  // Also ensure existing seeded admin matches current ADMIN_PASS only when migrating legacy default
-  dbInstance = db;
-  return dbInstance;
+  return poolInstance;
 }
 
 function generateRef(prefix) {
@@ -574,7 +554,9 @@ function generateRef(prefix) {
 }
 
 module.exports = {
-  getDb,
+  getPool,
+  query,
+  initDb,
   hashPassword,
   verifyPassword,
   generateRef,
