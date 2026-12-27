@@ -27,7 +27,7 @@ const DEPT_META = {
 
 function getMonogram(fullName) {
   const cleaned = String(fullName || '')
-    .replace(/^(Late\s+)?(Adv\.|Shri|Sau\.|Ku\.|Smt\.|Mr\.|Mrs\.|Ms\.|Dr\.)\s+/i, '')
+    .replace(/^(Late\s+)?(Adv|Shri|Sau|Ku|Smt|Mr|Mrs|Ms|Dr)\.?\s+/i, '')
     .trim();
   const parts = cleaned.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'MH';
@@ -356,7 +356,7 @@ function renderStaffPage({ siteUrl, management, highSchool, juniorCollege, nonTe
     keywords: [
       'Model Highschool Karanja Ghadge staff list',
       'Bharat Education Society Arvi management committee',
-      'Shri V B Kahare Principal Karanja Ghadge',
+      'Shri Pravin D Hore Principal Karanja Ghadge',
       'junior college teachers Karanja Ghadge',
       'UDISE 27080501213 staff directory',
     ],

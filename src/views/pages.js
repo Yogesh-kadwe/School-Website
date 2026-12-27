@@ -17,7 +17,7 @@ const HOME_FAQS = [
   },
   {
     q: 'How many teaching and non-teaching staff serve the institution?',
-    a: 'Our campus is supported by 61 dedicated staff members — 27 High School Teaching Staff (led by Principal Shri V. B. Kahare), 24 Junior College Teaching Staff (JCTs), and 10 Non-Teaching Staff.',
+    a: 'Our campus is supported by 61 dedicated staff members — 27 High School Teaching Staff (led by Principal Shri. Pravin D. Hore), 24 Junior College Teaching Staff (JCTs), and 10 Non-Teaching Staff.',
   },
   {
     q: 'Where is the school located and how can parents contact the office?',
@@ -265,7 +265,7 @@ function renderHomePage({ siteUrl, latestBlogs, counts, management = [] }) {
           <div class="grid gap-4 pt-2 sm:grid-cols-2">
             <div class="rounded-2xl border border-ivory-line bg-white p-5">
               <h3 class="font-display text-lg font-bold text-navy">Strong Faculty Strength</h3>
-              <p class="mt-1.5 text-sm text-ink-muted leading-relaxed">Led by Principal <strong>Shri V. B. Kahare</strong> alongside ${hsCount} High School, ${jcCount} Junior College, and ${ntCount} Non-Teaching staff.</p>
+              <p class="mt-1.5 text-sm text-ink-muted leading-relaxed">Led by Principal <strong>Shri. Pravin D. Hore</strong> alongside ${hsCount} High School, ${jcCount} Junior College, and ${ntCount} Non-Teaching staff.</p>
             </div>
             <div class="rounded-2xl border border-ivory-line bg-white p-5">
               <h3 class="font-display text-lg font-bold text-navy">Dedicated Campus Units</h3>
@@ -571,8 +571,8 @@ function renderAboutPage({ siteUrl, management = [], counts }) {
       <div class="rounded-3xl border border-gold/40 bg-navy p-8 text-ivory shadow-elevated sm:p-10 lg:p-12" data-reveal>
         <div class="grid items-center gap-8 lg:grid-cols-12">
           <div class="lg:col-span-3 flex flex-col items-center text-center">
-            <div class="flex h-24 w-24 items-center justify-center rounded-3xl bg-gold text-navy-deep font-display text-3xl font-bold shadow-gold">${escapeHtml(getMonogram('Shri V. B. Kahare'))}</div>
-            <h2 class="mt-4 font-display text-xl font-bold text-ivory">Shri V. B. Kahare</h2>
+            <div class="flex h-24 w-24 items-center justify-center rounded-3xl bg-gold text-navy-deep font-display text-3xl font-bold shadow-gold">${escapeHtml(getMonogram('Shri. Pravin D. Hore'))}</div>
+            <h2 class="mt-4 font-display text-xl font-bold text-ivory">Shri. Pravin D. Hore</h2>
             <p class="text-xs font-bold uppercase tracking-wider text-gold-soft mt-0.5">Principal · Science</p>
           </div>
           <div class="lg:col-span-9 space-y-4">
@@ -655,7 +655,7 @@ function renderAboutPage({ siteUrl, management = [], counts }) {
       'about Model Highschool Karanja Ghadge',
       'Bharat Education Society Arvi',
       'established 1960 Karanja Ghadge',
-      'Shri V B Kahare Principal',
+      'Shri Pravin D Hore Principal',
       'Adv Shobha D Kale President',
     ],
     breadcrumbs,

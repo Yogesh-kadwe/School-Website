@@ -15,23 +15,23 @@ const EXPECTED_MANAGEMENT = [
 
 const EXPECTED_STAFF = [
   // High School (27)
-  'Shri V. B. Kahare', 'Shri R. M. Dongarde', 'Shri R. D. Dirhale', 'Shri Y. P. Kamble',
-  'Sau. M. S. Ghode', 'Shri V. D. Charode', 'Sau. S. B. Wawale', 'Shri S. S. Kayande',
-  'Ku. G. P. Wagh', 'Shri H. S. Deshmukh', 'Sau. K. A. Kharade', 'Shri P. S. Jambhale',
-  'Shri N. R. Bedarkar', 'Ku. V. V. Gulsandare', 'Shri V. J. Shende', 'Shri A. V. Fatond',
-  'Shri K. P. Dolas', 'Shri M. B. Digrase', 'Shri H. C. Agarkar', 'Shri P. M. Jait',
-  'Ku. S. B. Sudarkar', 'Ku. S. B. Thakre', 'Ku. N. N. Kadwe', 'Shri P. M. Iparche',
-  'Sau. S. B. Suryawanshi', 'Shri M. M. Wagh', 'Shri S. B. Chavan',
+  'Shri. Pravin D. Hore', 'Shri. R. M. Dongardeo', 'Shri C. D. Girhale', 'Shri. Y. P. Kamble',
+  'Sau. M. S. Ghode', 'Shri. V. D. Chafle', 'Sau. B. S. Yawale', 'Shri S. S. Kayande',
+  'Ku. G. P. Wagh', 'Shri. N. S. Deshmukh', 'Sau. K. A. Kharade', 'Shri P. S. Jambhale',
+  'Shri N. R. Bedarkar', 'Ku. V. V. Gulsundare', 'Shri V. J. Shende', 'Shri A. V. Patond',
+  'Shri K. P. Dolas', 'Shri M. B. Digrase', 'Shri H. C. Agarkar', 'Shri P. M. Jalit',
+  'Ku. S. B. Suradkar', 'Ku. S. B. Thakre', 'Ku. N. N. Kadwe', 'Shri P. M. Irpache',
+  'Shri S. B. Suryawanshi', 'Shri M. M. Wagh', 'Shri B. S. Chavhan',
   // Junior College (24)
-  'Shri J. N. Hiwarkar', 'Sau. M. M. There', 'Shri M. B. Appanwar', 'Shri V. N. Rathod',
-  'Shri S. P. Aghao', 'Sau. N. G. Paliwal', 'Shri V. P. Khangar', 'Sau. L. R. Dhote',
-  'Shri S. M. Chauthale', 'Shri N. B. Jawanjal', 'Shri S. M. Dighade', 'Ku. S. W. Gedam',
-  'Shri V. N. Shende', 'Shri D. G. Ulkey', 'Sau. J. U. Meshram', 'Shri R. V. Nistane',
-  'Shri S. N. Pakhale', 'Shri A. B. Ghagre', 'Sau. P. R. Diwane', 'Shri G. I. Chaudhari',
-  'Shri R. K. Dhande', 'Shri M. J. Sheikh', 'Shri V. R. Kshirsagar', 'Shri S. M. Jachak',
+  'Shri. J. N. Hiwarkar', 'Sau. M. M. There', 'Shri. M. B. Appanwar', 'Shri. V. N. Rathod',
+  'Shri. S. P. Aghao', 'Sau. N. G. Paliwal', 'Shri. V. P. Khangar', 'Sau. L. R. Dhote',
+  'Shri. S. M. Chauthale', 'Shri. N. B. Jawanjal', 'Shri. S. M. Dighade', 'Ku. S. W. Gedam',
+  'Shri. V. N. Shende', 'Shri. D. G. Uikey', 'Sau. J. U. Meshram', 'Shri. R. V. Nistane',
+  'Shri. S. N. Pakhale', 'Shri. A. B. Ghagre', 'Sau. P. R. Diwane', 'Shri. G. I. Chaudhari',
+  'Shri. R. K. Dhande', 'Shri. M. J. Sheikh', 'Shri. V. R. Kshirsagar', 'Shri. S. M. Jachak',
   // Non-Teaching (10)
-  'Shri D. L. Pawar', 'Shri A. B. Kharade', 'Smt. K. R. Kadu', 'Shri G. R. Sarode',
-  'Shri P. S. Hutkey', 'Sau. R. K. Meshram', 'Shri S. M. Mankar', 'Shri S. B. Shete',
+  'Shri D. L. Pawar', 'Shri A. B. Kharade', 'Smt K. R. Kadu', 'Shri. G. R. Sarode',
+  'Shri P. S. Hutkey', 'Sau R. K. Meshram', 'Shri S. M. Mankar', 'Shri S. B. Shete',
   'Shri S. D. Bhusari', 'Shri A. S. Kaminkar',
 ];
 
@@ -147,7 +147,7 @@ async function run() {
     // 3. Verify updated About & Academics factual content
     const aboutHtml = await (await fetch(`${BASE}/about`)).text();
     assert.ok(aboutHtml.includes('1960'), 'Missing Est. 1960 on /about');
-    assert.ok(aboutHtml.includes('Shri V. B. Kahare'), 'Missing Principal on /about');
+    assert.ok(aboutHtml.includes('Shri. Pravin D. Hore'), 'Missing Principal on /about');
     assert.ok(aboutHtml.includes('Late Adv. Dilip N. Kale'), 'Missing Former President on /about');
 
     const acadHtml = await (await fetch(`${BASE}/academics`)).text();
