@@ -366,6 +366,7 @@ function getPool() {
     charset: 'utf8mb4',
     dateStrings: true,
     allowPublicKeyRetrieval: isLocalHost || process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
   });
 
   queryFn = util.promisify(poolInstance.query).bind(poolInstance);
