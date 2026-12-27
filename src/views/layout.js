@@ -212,6 +212,9 @@ function renderLayout({
         <p>© ${new Date().getFullYear()} ${escapeHtml(SCHOOL.brandFull)}. All rights reserved.</p>
         <p>Court Road, Karanja Ghadge, Dist. Wardha, Maharashtra – 442203</p>
       </div>
+      <p class="mt-4 text-center text-[11px] leading-relaxed text-ivory/55">
+        Disclaimer: This is an unofficial website. This site is developed solely for learning and educational purposes.
+      </p>
     </div>
   </footer>
 
