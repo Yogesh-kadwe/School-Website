@@ -741,6 +741,15 @@ function renderAcademicsPage({ siteUrl }) {
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold-soft">Curriculum &amp; Technical Education</p>
         <h1 class="mt-2 font-display text-4xl font-bold sm:text-5xl">Academics &amp; HSC Vocational Courses</h1>
         <p class="mt-4 max-w-3xl text-base leading-relaxed text-ivory/82 sm:text-lg">School education up to 10th Standard, Junior College in Arts, Commerce &amp; Science, and specialized HSC Vocational Courses in Electrical, Construction &amp; Automobile Technology.</p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <a href="#high-school" class="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-ivory hover:border-gold-bright hover:bg-white/15 transition-colors">High School</a>
+          <a href="#arts" class="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-ivory hover:border-gold-bright hover:bg-white/15 transition-colors">Arts</a>
+          <a href="#commerce" class="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-ivory hover:border-gold-bright hover:bg-white/15 transition-colors">Commerce</a>
+          <a href="#science" class="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-ivory hover:border-gold-bright hover:bg-white/15 transition-colors">Science</a>
+          <a href="#vocational" class="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-ivory hover:border-gold-bright hover:bg-white/15 transition-colors">HSC Vocational</a>
+          <a href="#information-technology" class="rounded-full border border-gold-bright/50 bg-gold/20 px-3.5 py-1.5 text-xs font-semibold text-gold-soft hover:bg-gold/30 transition-colors">Information Technology (I.T.)</a>
+          <a href="#competitive-exams" class="rounded-full border border-gold-bright/50 bg-gold/20 px-3.5 py-1.5 text-xs font-semibold text-gold-soft hover:bg-gold/30 transition-colors">Competitive &amp; Scholarship Exams</a>
+        </div>
       </div>
     </section>
 
@@ -794,6 +803,159 @@ function renderAcademicsPage({ siteUrl }) {
               </article>`
             )
             .join('')}
+        </div>
+      </section>
+
+      <!-- Section 1: Information Technology (I.T.) -->
+      <section id="information-technology" class="scroll-mt-24 rounded-3xl border border-ivory-line bg-white p-6 shadow-card sm:p-10 space-y-8" data-reveal>
+        <div class="max-w-3xl space-y-2">
+          <span class="inline-flex rounded-full bg-teal-mint px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-campus">Optional Subject · Science Stream</span>
+          <h2 class="font-display text-3xl font-bold text-navy sm:text-4xl">Information Technology (I.T.)</h2>
+          <p class="text-sm text-ink-muted leading-relaxed sm:text-base">A crucial skill for the future, available to <strong class="text-navy">11th and 12th Science</strong> students.</p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+          <!-- Card 1: Why Choose I.T.? -->
+          <article class="rounded-2xl border border-ivory-line bg-ivory p-6 flex flex-col gap-4">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-navy text-gold-bright">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="font-display text-xl font-bold text-navy">Why Choose I.T.?</h3>
+            <p class="text-sm leading-relaxed text-ink-muted">In today's digital world, <strong class="text-navy">I.T. knowledge is most important for future success</strong>. This optional subject provides students with fundamental computer literacy, programming basics, and understanding of modern digital processes. It's an essential stepping stone whether you pursue Engineering, Data Science, or any career in the contemporary job market.</p>
+            <p class="text-sm leading-relaxed text-navy font-bold">This subject enhances logical reasoning and prepares students for competitive exams and higher education in technology.</p>
+          </article>
+
+          <!-- Card 2: Our I.T. Faculty & Alumni Success -->
+          <article class="rounded-2xl border border-ivory-line bg-ivory p-6 flex flex-col gap-4">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-campus text-ivory">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+            </div>
+            <h3 class="font-display text-xl font-bold text-navy">Our I.T. Faculty &amp; Alumni Success</h3>
+            <div class="rounded-xl border border-ivory-line bg-white p-3.5 space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">I.T. Subject Teacher:</p>
+              <p class="text-sm font-bold text-navy">Shri. Rahul K. Dande Sir</p>
+              <p class="text-xs break-all pt-0.5">
+                <a href="https://www.youtube.com/@RKTech-qt3pb" target="_blank" rel="noopener noreferrer" class="text-red-600 underline hover:text-red-700">www.youtube.com/@RKTech-qt3pb</a>
+              </p>
+            </div>
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-navy">Successful I.T. Alumni</h4>
+              <ul class="max-h-48 overflow-y-auto space-y-2 pr-1">
+                <li class="rounded-xl border border-ivory-line bg-white p-3 flex items-start justify-between gap-2">
+                  <span class="text-xs leading-snug text-ink-muted"><strong class="text-navy">Ms. Anita Sharma</strong> – Software Developer @ Google India</span>
+                  <span class="shrink-0 rounded-full bg-gold-pale px-2 py-0.5 text-[10px] font-bold text-navy">Batch 2018</span>
+                </li>
+                <li class="rounded-xl border border-ivory-line bg-white p-3 flex items-start justify-between gap-2">
+                  <span class="text-xs leading-snug text-ink-muted"><strong class="text-navy">Mr. Vijay Singh</strong> – Cybersecurity Analyst @ TCS</span>
+                  <span class="shrink-0 rounded-full bg-gold-pale px-2 py-0.5 text-[10px] font-bold text-navy">Batch 2020</span>
+                </li>
+                <li class="rounded-xl border border-ivory-line bg-white p-3 flex items-start justify-between gap-2">
+                  <span class="text-xs leading-snug text-ink-muted"><strong class="text-navy">Ms. Priya Reddy</strong> – UX/UI Designer @ Microsoft</span>
+                  <span class="shrink-0 rounded-full bg-gold-pale px-2 py-0.5 text-[10px] font-bold text-navy">Batch 2019</span>
+                </li>
+                <li class="rounded-xl border border-ivory-line bg-white p-3 flex items-start justify-between gap-2">
+                  <span class="text-xs leading-snug text-ink-muted"><strong class="text-navy">Mr. Karan Joshi</strong> – Data Scientist @ Amazon</span>
+                  <span class="shrink-0 rounded-full bg-gold-pale px-2 py-0.5 text-[10px] font-bold text-navy">Batch 2021</span>
+                </li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Card 3: Modern Computer Lab -->
+          <article class="rounded-2xl border border-ivory-line bg-ivory p-6 flex flex-col gap-4">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gold text-navy-deep">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <h3 class="font-display text-xl font-bold text-navy">Modern Computer Lab</h3>
+              <p class="mt-1 text-xs font-semibold text-teal-campus">Dedicated I.T. Computer Lab Available</p>
+            </div>
+            <div class="rounded-xl border border-gold/45 bg-gold-pale px-4 py-3 text-center">
+              <p class="text-sm font-bold text-navy">Lab Intake Capacity: 70 Seats</p>
+            </div>
+            <ul class="space-y-2.5 text-sm text-navy font-medium">
+              <li class="flex items-start gap-2.5">
+                <svg class="h-4 w-4 mt-0.5 shrink-0 text-teal-campus" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>High-speed internet connectivity.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="h-4 w-4 mt-0.5 shrink-0 text-teal-campus" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Latest industry-standard software.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="h-4 w-4 mt-0.5 shrink-0 text-teal-campus" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Comfortable and air-conditioned environment.</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- I.T. Lab and Student Gallery -->
+        <div class="space-y-4 border-t border-ivory-line pt-7">
+          <h3 class="font-display text-2xl font-bold text-navy">I.T. Lab and Student Gallery</h3>
+          <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <figure class="card-lift overflow-hidden rounded-2xl border border-ivory-line bg-ivory">
+              <img src="${relPrefix}assets/images/classroom-digital.svg" alt="Students coding during hands-on I.T. programming session" width="800" height="450" loading="lazy" decoding="async" class="w-full h-36 sm:h-40 object-cover bg-navy">
+              <figcaption class="p-3.5">
+                <p class="text-sm font-bold text-navy">Students Coding</p>
+                <p class="mt-0.5 text-xs text-ink-muted">Hands-on programming session.</p>
+              </figcaption>
+            </figure>
+            <figure class="card-lift overflow-hidden rounded-2xl border border-ivory-line bg-ivory">
+              <img src="${relPrefix}assets/images/library-study.svg" alt="Modern I.T. computer lab interior classroom setup" width="800" height="450" loading="lazy" decoding="async" class="w-full h-36 sm:h-40 object-cover bg-navy">
+              <figcaption class="p-3.5">
+                <p class="text-sm font-bold text-navy">I.T. Lab Interior</p>
+                <p class="mt-0.5 text-xs text-ink-muted">The modern I.T. classroom setup.</p>
+              </figcaption>
+            </figure>
+            <figure class="card-lift overflow-hidden rounded-2xl border border-ivory-line bg-ivory">
+              <img src="${relPrefix}assets/images/science-exhibition.svg" alt="Teacher guiding students in the I.T. computer lab" width="800" height="450" loading="lazy" decoding="async" class="w-full h-36 sm:h-40 object-cover bg-navy">
+              <figcaption class="p-3.5">
+                <p class="text-sm font-bold text-navy">Teacher Guiding</p>
+                <p class="mt-0.5 text-xs text-ink-muted">Guidance from Shri. Dande Sir.</p>
+              </figcaption>
+            </figure>
+            <figure class="card-lift overflow-hidden rounded-2xl border border-ivory-line bg-ivory">
+              <img src="${relPrefix}assets/images/science-lab.svg" alt="Focused practical session in the computer laboratory" width="800" height="450" loading="lazy" decoding="async" class="w-full h-36 sm:h-40 object-cover bg-navy">
+              <figcaption class="p-3.5">
+                <p class="text-sm font-bold text-navy">Practical Session</p>
+                <p class="mt-0.5 text-xs text-ink-muted">Focused practical work.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Competitive & Scholarship Exams -->
+      <section id="competitive-exams" class="scroll-mt-24 rounded-3xl border border-ivory-line bg-ivory-warm p-6 shadow-card sm:p-10 space-y-8" data-reveal>
+        <div class="max-w-3xl space-y-2">
+          <span class="inline-flex rounded-full bg-gold-pale px-3 py-1 text-xs font-bold uppercase tracking-wider text-navy">Talent &amp; Scholarship Guidance</span>
+          <h2 class="font-display text-3xl font-bold text-navy sm:text-4xl">Competitive &amp; Scholarship Exams</h2>
+          <p class="text-sm text-ink-muted leading-relaxed sm:text-base">Preparing students for national, state, and scholarship-level examinations alongside regular academics.</p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <article class="card-lift rounded-2xl border border-ivory-line bg-white p-6 flex flex-col gap-3">
+            <span class="inline-flex w-fit rounded-full bg-teal-mint px-3 py-1 text-[11px] font-bold text-teal-campus">Class 6 &amp; 9 Entrance</span>
+            <h3 class="font-display text-xl font-bold text-navy">Jawahar Navodaya Vidyalaya (JNVST) Exam</h3>
+            <p class="text-sm leading-relaxed text-ink-muted flex-1">Guidance and preparation for the Jawahar Navodaya Vidyalaya Selection Test (Class 6 &amp; 9 entrance).</p>
+          </article>
+
+          <article class="card-lift rounded-2xl border border-ivory-line bg-white p-6 flex flex-col gap-3">
+            <span class="inline-flex w-fit rounded-full bg-gold-pale px-3 py-1 text-[11px] font-bold text-navy">Class 5 &amp; 8 Coaching</span>
+            <h3 class="font-display text-xl font-bold text-navy">Elementary &amp; Scholarship Exams</h3>
+            <p class="text-sm leading-relaxed text-ink-muted flex-1">Dedicated coaching for Elementary Drawing Grade Examination and State Government Scholarship Examinations (Class 5 &amp; 8).</p>
+          </article>
+
+          <article class="card-lift rounded-2xl border border-gold/45 bg-white p-6 flex flex-col gap-3 md:col-span-2 lg:col-span-1">
+            <span class="inline-flex w-fit rounded-full bg-navy px-3 py-1 text-[11px] font-bold text-gold-soft">National &amp; State Talent</span>
+            <h3 class="font-display text-xl font-bold text-navy">NMMS &amp; Other Competitive Exams</h3>
+            <p class="text-sm leading-relaxed text-ink-muted">Support for NMMS (National Means-cum-Merit Scholarship), MTSE, Olympiad, and other talent search examinations conducted at the school.</p>
+            <p class="text-xs font-bold text-teal-campus pt-1">Guided By: <span class="text-navy">Shri M. B. Digrase Sir</span></p>
+            <blockquote class="mt-1 rounded-xl border-l-4 border-gold bg-gold-pale/60 p-3.5 text-xs italic leading-relaxed text-navy">
+              "With the dedicated guidance of Shri M. B. Digrase Sir, every step of preparation brings you closer to NMMS success — believe in your hard work, stay consistent, and let your talent shine!"
+            </blockquote>
+          </article>
         </div>
       </section>
     </section>
